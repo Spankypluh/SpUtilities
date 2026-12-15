@@ -2,7 +2,9 @@
 
 SpUtilities is a utility mod for *Gorilla Tag*.
 
-SpUtilities puts a UI on your forearm with a scoreboard, media controls, and mods you can toggle without opening anything.
+SpUtilities puts a UI on your forearm with a scoreboard, media.
+
+Fully based off of 64will64s wrist menu
 
 ## Features
 
