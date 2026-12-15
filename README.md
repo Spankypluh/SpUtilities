@@ -1,0 +1,82 @@
+# SpUtilities
+
+SpUtilities is a utility mod for *Gorilla Tag*.
+
+SpUtilities puts a UI on your forearm with a scoreboard, media controls, and mods you can toggle without opening anything.
+
+## Features
+
+The UI has three pages, cycled with the left trigger.
+
+### Main
+
+The Main page has your name, the current time and date, and the mod list
+
+- **Mod List**<br>
+  Includes the selected mod and whether it is on, grips move through the list and the right trigger toggles it
+
+- **Time**<br>
+   Shows your local time and day on the ui
+
+### Scoreboard
+
+The Scoreboard page lists everyone in the current room, 10 players to a page.
+
+- **Room Info**<br>
+  Includes room name, player count, region and game mode along the top, grips flip the pages if over 10 players
+
+- **Players**<br>
+  Every player's name with a swatch of their player colour, and if a player has a special cosmetic it will say on the right side of there name 
+
+### Media
+
+The Media page controls whatever is playing on your PC (it will install a exe called SpankyVRCMedia in your gorilla tag directory)
+
+- **Now Playing**<br>
+  Will show the song title and the artist that made the song with a timeline
+
+- **Transport**<br>
+  Right trigger is play/pause, B skips forward, A goes back. On desktop the arrow keys and Enter do the same
+
+### Mods
+
+Mods are toggled from the Main page
+
+- **Fly**<br>
+  You fly wherever you are looking while the B button is held down
+
+- **Skeleton ESP**<br>
+  a skeleton esp on all players in the room
+
+- **Tag Gun**<br>
+  Hold grip to see the raycast than hold trigger down on a player to tag them
+
+- **Tag Aura**<br>
+  Tags anyone that gets close while grip is held
+
+- **Tag All**<br>
+  Tags everyone in the room
+
+- **Button Gun**<br>
+  A raycast dot that can click buttons from a far
+
+## Usage
+
+In VR the UI sits on your left forearm. Grip toggles mods on the Main page, the right trigger selects, the left trigger cycles pages
+
+On desktop everything runs from the keyboard: To open the ui on desktop it is "U", Up/Down arrows cycles pages, Left/Right arrows moves through the mod list, Enter or Space selects, G fires the tag gun
+
+## Dependencies
+
+- **BepInEx** (required)<br>
+  [Download](https://github.com/BepInEx/BepInEx/releases/latest)
+
+
+If you aren't familiar with manually installing dependencies, use MonkeModManager instead:
+
+- [Windows Download](https://github.com/arielthemonke/MonkeModManager/releases/latest/download/MonkeModManager.exe)<br>
+- [Linux Download](https://github.com/arielthemonke/MonkeModManager/releases/latest/download/MonkeModManager.Linux)
+
+
+## Disclaimer
+<sub><b>This product is not affiliated with Another Axiom Inc. or its videogames Gorilla Tag and Orion Drift and is not endorsed or otherwise sponsored by Another Axiom. Portions of the materials contained herein are property of Another Axiom. ©2021 Another Axiom Inc.</b></sub>
