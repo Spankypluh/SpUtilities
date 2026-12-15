@@ -13,7 +13,7 @@ namespace SpUtilities;
 internal sealed class MediaBridge : MonoBehaviour
 {
     private const string HelperFileName = "SpankyVRCMedia.exe";
-    private const string HelperUrl = "https://github.com/Spankypluh/SpUtilities/releases/latest/download/SpankyVRCMedia.exe";
+    private const string HelperUrl = "https://github.com/Spankypluh/SpUtilities/releases/download/media-helper/SpankyVRCMedia.exe";
 
     public sealed class Session
     {
