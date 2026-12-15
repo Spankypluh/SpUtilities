@@ -13,7 +13,7 @@ internal static class Constants
     public const string RingTopName = "RingTop";
     public const string RingBottomName = "RingBottom";
 
-    public static readonly string[] ExpandTargetNames = { "Base", "Base (1)", "Outer", "RingColors", "Dots" };
+    public static readonly string[] ExpandTargetNames = { "Base", "Outer", "RingColors", "Dots" };
 
     public static readonly Vector3 UiRotation = new Vector3(22.7687f, 261.2902f, 85.2904f);
     public static readonly Vector3 UiScale = new Vector3(0.06f, 0.06f, 0.06f);
