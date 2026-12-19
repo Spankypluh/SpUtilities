@@ -1,23 +1,27 @@
-﻿using BepInEx;
+using BepInEx;
+using SpUtilities.Behaviours;
+using SpUtilities.Tools;
 using UnityEngine;
 
-namespace SpUtilities;
-
-[BepInPlugin(PluginInfo.GUID, PluginInfo.Name, PluginInfo.Version)]
-internal class Plugin : BaseUnityPlugin
+namespace SpUtilities
 {
-    public void Awake()
+    [BepInPlugin(PluginInfo.GUID, PluginInfo.Name, PluginInfo.Version)]
+    internal class Plugin : BaseUnityPlugin
     {
-        ModConfig.Bind(Config);
-        DisconnectTrace.Apply();
-        GorillaTagger.OnPlayerSpawned(OnPlayerSpawned);
-    }
+        public void Awake()
+        {
+            ModConfig.Bind(Config);
+            DisconnectTrace.Apply();
+            QuestNotify.Apply();
+            GorillaTagger.OnPlayerSpawned(OnPlayerSpawned);
+        }
 
-    private static void OnPlayerSpawned()
-    {
-        if (UiBootstrap.Instance != null) return;
+        private static void OnPlayerSpawned()
+        {
+            if (UiBootstrap.Instance != null) return;
 
-        GameObject root = new GameObject(PluginInfo.Name, typeof(UiBootstrap));
-        Object.DontDestroyOnLoad(root);
+            GameObject root = new GameObject(PluginInfo.Name, typeof(UiBootstrap));
+            Object.DontDestroyOnLoad(root);
+        }
     }
 }

@@ -1,72 +1,57 @@
+using Photon.Realtime;
+using SpUtilities.Tools;
 using UnityEngine;
 
-namespace SpUtilities;
-
-public class RemoteUI : MonoBehaviour
+namespace SpUtilities.Behaviours.Networking
 {
-    private const float OpenSpeed = 7.8f;
-    private const float MinParentScale = 0.000001f;
-
-    private static readonly string[] StandInOnlyTargets = { "Scoreboard" };
-
-    private UiScaleDriver _driver;
-    private bool _isOpen;
-    private float _scale;
-
-    public static RemoteUI Create(Transform forearm, bool isOpen)
+    internal class RemoteUI : MonoBehaviour
     {
-        GameObject prefab = ContentLoader.LoadContent<GameObject>(Constants.RemoteUiPrefabName);
-        if (prefab == null || forearm == null) return null;
+        private ExpandController _expand;
+        private BaseHandler _pages;
+        private MirrorInfo _info;
 
-        GameObject instance = Instantiate(prefab);
-        instance.name = "SpUI_Dummy";
-        instance.SetActive(true);
+        public static RemoteUI Create(Transform forearm, Player owner, bool isOpen)
+        {
+            GameObject prefab = ContentLoader.LoadContent<GameObject>(Constants.UiPrefabName);
+            if (prefab == null || forearm == null || owner == null) return null;
 
-        RemoteUI ui = instance.AddComponent<RemoteUI>();
-        ui.Initialize(forearm, isOpen);
-        return ui;
-    }
+            GameObject instance = Instantiate(prefab);
+            instance.name = "SpUI_Mirror";
+            instance.SetActive(true);
 
-    private void Initialize(Transform forearm, bool isOpen)
-    {
-        _isOpen = isOpen;
-        _scale = isOpen ? 1f : 0f;
+            RemoteUI ui = instance.AddComponent<RemoteUI>();
+            ui.Initialize(forearm, owner, isOpen);
+            return ui;
+        }
 
-        transform.SetParent(forearm, false);
-        transform.localPosition = Constants.UiLocalPosition;
-        transform.localRotation = Quaternion.Euler(Constants.UiRotation);
-        transform.localScale = ScaleRelativeToParent(forearm);
+        private void Initialize(Transform forearm, Player owner, bool isOpen)
+        {
+            _info = new MirrorInfo { Owner = owner };
 
-        _driver = new UiScaleDriver();
-        _driver.Add(NameUtils.FindChildRecursive(transform, Constants.RingName),
-            Constants.RemoteRingClosedScale, Constants.RingOpenScale, collapsesToCenter: false);
+            _expand = gameObject.AddComponent<ExpandController>();
+            _expand.InitializeMirror(gameObject, forearm, _info, isOpen);
 
-        foreach (string name in Constants.ExpandTargetNames)
-            _driver.Add(NameUtils.FindChildRecursive(transform, name), collapsesToCenter: false);
+            _pages = gameObject.AddComponent<BaseHandler>();
+            _pages.Initialize(gameObject, _expand);
 
-        foreach (string name in StandInOnlyTargets)
-            _driver.Add(NameUtils.FindChildRecursive(transform, name), collapsesToCenter: false);
+            gameObject.AddComponent<DotIndicator>().Initialize(gameObject, _pages);
+            gameObject.AddComponent<RingColorController>().InitializeMirror(gameObject, owner);
 
-        UiUtils.RemoveColliders(gameObject);
-        _driver.Apply(_scale);
-    }
+            MessageMenu.Hide(transform);
+        }
 
-    public void Update()
-    {
-        if (_driver == null) return;
+        public void SetOpen(bool open) => _expand?.SetOpen(open);
 
-        _scale = Mathf.Lerp(_scale, _isOpen ? 1f : 0f, Time.deltaTime * OpenSpeed);
-        _driver.Apply(_scale);
-    }
+        public void ApplyPage(int page)
+        {
+            _info.Page = page;
+            _pages?.SetPage(page);
+        }
 
-    public void SetOpen(bool isOpen) => _isOpen = isOpen;
+        public void ApplySelection(int modIndex) => _info.SelectedMod = modIndex;
 
-    private static Vector3 ScaleRelativeToParent(Transform parent)
-    {
-        Vector3 parentScale = parent.lossyScale;
-        return new Vector3(
-            Constants.UiScale.x / Mathf.Max(Mathf.Abs(parentScale.x), MinParentScale),
-            Constants.UiScale.y / Mathf.Max(Mathf.Abs(parentScale.y), MinParentScale),
-            Constants.UiScale.z / Mathf.Max(Mathf.Abs(parentScale.z), MinParentScale));
+        public void ApplyModOn(bool modOn) => _info.SelectedModOn = modOn;
+
+        internal void ApplyMedia(MediaBridge.Session session) => _info.Media = session;
     }
 }

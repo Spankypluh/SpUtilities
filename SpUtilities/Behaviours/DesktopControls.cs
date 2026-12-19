@@ -1,79 +1,81 @@
+using SpUtilities.Tools;
 using System;
 using UnityEngine;
 using UnityEngine.XR;
 
-namespace SpUtilities;
-
-public class DesktopControls : MonoBehaviour
+namespace SpUtilities.Behaviours
 {
-    private ExpandController _expand;
-    private PageSystem _pages;
-
-    private bool _keysBroken;
-
-    public void Initialize(ExpandController expand, PageSystem pages)
+    internal class DesktopControls : MonoBehaviour
     {
-        _expand = expand;
-        _pages = pages;
+        private ExpandController _expand;
+        private BaseHandler _handler;
 
-        if (!XRSettings.isDeviceActive)
-            _expand?.SetManuallyHidden(true);
-    }
+        private bool _keysBroken;
 
-    public void Update() => PollKeys();
-
-    private void PollKeys()
-    {
-        if (!ModConfig.EnableDesktopKeys || _keysBroken) return;
-
-        try
+        public void Initialize(ExpandController expand, BaseHandler handler)
         {
-            bool toggle = Pressed(KeyCode.U);
-            bool up = Pressed(KeyCode.UpArrow);
-            bool down = Pressed(KeyCode.DownArrow);
-            bool left = Pressed(KeyCode.LeftArrow);
-            bool right = Pressed(KeyCode.RightArrow);
-            bool select = Pressed(KeyCode.Return) || Pressed(KeyCode.KeypadEnter) || Pressed(KeyCode.Space);
+            _expand = expand;
+            _handler = handler;
 
-            if (toggle)
-            {
-                bool show = _expand == null || _expand.IsManuallyHidden;
-
-                _expand?.SetManuallyHidden(!show);
-                return;
-            }
-
-            if (!Visible)
-            {
-                if (up || down || left || right || select)
-                    _expand?.SetManuallyHidden(false);
-
-                return;
-            }
-
-            if (up) CyclePage(-1);
-            if (down) CyclePage(1);
-
-            if (left) DesktopInput.PulseGrip(XRNode.RightHand);
-            if (right) DesktopInput.PulseGrip(XRNode.LeftHand);
-
-            if (select) DesktopInput.PulseTrigger(XRNode.RightHand);
+            if (!XRSettings.isDeviceActive)
+                _expand?.SetManuallyHidden(true);
         }
-        catch (InvalidOperationException)
+
+        public void Update() => PollKeys();
+
+        private void PollKeys()
         {
-            _keysBroken = true;
-            Logging.Warning("Keyboard shortcuts are off: the game is not running the legacy input manager.");
+            if (!ModConfig.EnableDesktopKeys || _keysBroken) return;
+
+            try
+            {
+                bool toggle = Pressed(KeyCode.U);
+                bool up = Pressed(KeyCode.UpArrow);
+                bool down = Pressed(KeyCode.DownArrow);
+                bool left = Pressed(KeyCode.LeftArrow);
+                bool right = Pressed(KeyCode.RightArrow);
+                bool select = Pressed(KeyCode.Return) || Pressed(KeyCode.KeypadEnter) || Pressed(KeyCode.Space);
+
+                if (toggle)
+                {
+                    bool show = _expand == null || _expand.IsManuallyHidden;
+
+                    _expand?.SetManuallyHidden(!show);
+                    return;
+                }
+
+                if (!Visible)
+                {
+                    if (up || down || left || right || select)
+                        _expand?.SetManuallyHidden(false);
+
+                    return;
+                }
+
+                if (up) CyclePage(-1);
+                if (down) CyclePage(1);
+
+                if (left) DesktopInput.PulseGrip(XRNode.RightHand);
+                if (right) DesktopInput.PulseGrip(XRNode.LeftHand);
+
+                if (select) DesktopInput.PulseTrigger(XRNode.RightHand);
+            }
+            catch (InvalidOperationException)
+            {
+                _keysBroken = true;
+                Logging.Warning("keyboard shortcuts off, legacy input manager missing");
+            }
         }
+
+        private bool Visible => _expand == null || _expand.IsOpen;
+
+        private void CyclePage(int delta)
+        {
+            if (MessageMenu.Blocked || _handler == null || _handler.PageCount == 0) return;
+
+            _handler.SetPage(_handler.CurrentPage + delta);
+        }
+
+        private static bool Pressed(KeyCode key) => DesktopKeys.Pressed(key);
     }
-
-    private bool Visible => _expand == null || _expand.IsOpen;
-
-    private void CyclePage(int delta)
-    {
-        if (_pages == null || _pages.PageCount == 0) return;
-
-        _pages.SetPage(_pages.CurrentPage + delta);
-    }
-
-    private static bool Pressed(KeyCode key) => DesktopKeys.Pressed(key);
 }

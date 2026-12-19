@@ -1,79 +1,120 @@
 using GorillaTag;
+using Photon.Realtime;
+using SpUtilities.Tools;
 using UnityEngine;
 
-namespace SpUtilities;
-
-public class RingColorController : MonoBehaviour
+namespace SpUtilities.Behaviours
 {
-    private const float DarkFloor = 0.12f;
-
-    private Renderer _top;
-    private Renderer _bottom;
-    private bool _subscribed;
-
-    public void Initialize(GameObject uiObject)
+    internal class RingColorController : MonoBehaviour
     {
-        if (uiObject == null) return;
+        private const float DarkFloor = 0.12f;
 
-        Transform root = uiObject.transform;
-        _top = FindRingRenderer(root, Constants.RingTopName);
-        _bottom = FindRingRenderer(root, Constants.RingBottomName);
+        private Renderer _top;
+        private Renderer _bottom;
+        private bool _subscribed;
+        private bool _isMirror;
+        private Player _owner;
+        private Color _lastOwnerColor;
+        private bool _hasOwnerColor;
 
-        TrySubscribe();
-    }
+        public void Initialize(GameObject uiObject)
+        {
+            if (uiObject == null) return;
 
-    public void Update() => TrySubscribe();
+            Transform root = uiObject.transform;
+            _top = FindRingRenderer(root, Constants.RingTopName);
+            _bottom = FindRingRenderer(root, Constants.RingBottomName);
 
-    public void OnDestroy()
-    {
-        VRRig rig = RigLocator.LocalRig;
-        if (_subscribed && rig != null)
-            rig.OnColorChanged -= HandleColorChanged;
+            TrySubscribe();
+        }
 
-        _subscribed = false;
-    }
+        public void InitializeMirror(GameObject uiObject, Player owner)
+        {
+            if (uiObject == null) return;
 
-    private void TrySubscribe()
-    {
-        if (_subscribed) return;
+            Transform root = uiObject.transform;
+            _top = FindRingRenderer(root, Constants.RingTopName);
+            _bottom = FindRingRenderer(root, Constants.RingBottomName);
 
-        VRRig rig = RigLocator.LocalRig;
-        if (rig == null) return;
+            _isMirror = true;
+            _owner = owner;
+        }
 
-        rig.OnColorChanged += HandleColorChanged;
-        _subscribed = true;
-        HandleColorChanged(rig.playerColor);
-    }
+        public void Update()
+        {
+            if (_isMirror)
+            {
+                PollOwnerColor();
+                return;
+            }
 
-    private void HandleColorChanged(Color newColor)
-    {
-        Color playerColor = AvoidBlack(newColor);
-        Apply(_top, playerColor);
-        Apply(_bottom, AvoidBlack(GetComplement(playerColor)));
-    }
+            TrySubscribe();
+        }
 
-    private static void Apply(Renderer renderer, Color color)
-    {
-        if (renderer != null)
-            renderer.material.color = color;
-    }
+        private void PollOwnerColor()
+        {
+            VRRig rig = _owner != null ? RigLocator.FindRig(_owner) : null;
+            if (rig == null) return;
 
-    private static Renderer FindRingRenderer(Transform root, string ringName)
-    {
-        Transform ring = NameUtils.FindChildRecursive(root, ringName);
-        return ring != null ? ring.GetComponentInChildren<Renderer>() : null;
-    }
+            Color color = rig.playerColor;
+            if (_hasOwnerColor && color == _lastOwnerColor) return;
 
-    private static Color GetComplement(Color color)
-    {
-        Color.RGBToHSV(color, out float hue, out float saturation, out float value);
-        hue = (hue - 1f / 6f + 1f) % 1f;
-        return Color.HSVToRGB(hue, saturation, value);
-    }
+            _lastOwnerColor = color;
+            _hasOwnerColor = true;
+            HandleColorChanged(color);
+        }
 
-    private static Color AvoidBlack(Color color)
-    {
-        bool tooDark = color.r <= DarkFloor && color.g <= DarkFloor && color.b <= DarkFloor;
-        return tooDark ? new Color(DarkFloor, DarkFloor, DarkFloor) : color;
+        public void OnDestroy()
+        {
+            VRRig rig = RigLocator.LocalRig;
+            if (_subscribed && rig != null)
+                rig.OnColorChanged -= HandleColorChanged;
+
+            _subscribed = false;
+        }
+
+        private void TrySubscribe()
+        {
+            if (_subscribed) return;
+
+            VRRig rig = RigLocator.LocalRig;
+            if (rig == null) return;
+
+            rig.OnColorChanged += HandleColorChanged;
+            _subscribed = true;
+            HandleColorChanged(rig.playerColor);
+        }
+
+        private void HandleColorChanged(Color newColor)
+        {
+            Color playerColor = AvoidBlack(newColor);
+            Apply(_top, playerColor);
+            Apply(_bottom, AvoidBlack(GetComplement(playerColor)));
+        }
+
+        private static void Apply(Renderer renderer, Color color)
+        {
+            if (renderer != null)
+                renderer.material.color = color;
+        }
+
+        private static Renderer FindRingRenderer(Transform root, string ringName)
+        {
+            Transform ring = NameUtils.FindChildRecursive(root, ringName);
+            return ring != null ? ring.GetComponentInChildren<Renderer>() : null;
+        }
+
+        private static Color GetComplement(Color color)
+        {
+            Color.RGBToHSV(color, out float hue, out float saturation, out float value);
+            hue = (hue - 1f / 6f + 1f) % 1f;
+            return Color.HSVToRGB(hue, saturation, value);
+        }
+
+        private static Color AvoidBlack(Color color)
+        {
+            bool tooDark = color.r <= DarkFloor && color.g <= DarkFloor && color.b <= DarkFloor;
+            return tooDark ? new Color(DarkFloor, DarkFloor, DarkFloor) : color;
+        }
     }
 }

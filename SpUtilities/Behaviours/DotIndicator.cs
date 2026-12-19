@@ -1,171 +1,173 @@
+using SpUtilities.Tools;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace SpUtilities;
-
-public class DotIndicator : MonoBehaviour
+namespace SpUtilities.Behaviours
 {
-    private const float ActiveScale = 1.45f;
-    private const float PopStartScale = 0.55f;
-    private const float Stiffness = 420f;
-    private const float Damping = 15f;
-    private const float ColorSpeed = 12f;
-    private const float BreathSpeed = 4f;
-    private const float BreathAmount = 0.05f;
-    private const float DimFloor = 0.5f;
-
-    private static readonly Color ActiveColor = Color.white;
-    private static readonly Color IdleColor = new Color(DimFloor, DimFloor, DimFloor, 1f);
-
-    private readonly List<Transform> _dots = [];
-    private readonly List<Renderer> _renderers = [];
-    private readonly List<Vector3> _baseScales = [];
-    private readonly List<float> _scales = [];
-    private readonly List<float> _velocities = [];
-
-    private PageSystem _pages;
-    private int _lastPage = -1;
-
-    public void Initialize(GameObject uiObject, PageSystem pages)
+    internal class DotIndicator : MonoBehaviour
     {
-        _pages = pages;
-        if (uiObject == null) return;
+        private const float ActiveScale = 1.45f;
+        private const float PopStartScale = 0.55f;
+        private const float Stiffness = 420f;
+        private const float Damping = 15f;
+        private const float ColorSpeed = 12f;
+        private const float BreathSpeed = 4f;
+        private const float BreathAmount = 0.05f;
+        private const float DimFloor = 0.5f;
 
-        Transform container = NameUtils.FindChildRecursive(uiObject.transform, "Dots");
-        if (container == null)
+        private static readonly Color ActiveColor = Color.white;
+        private static readonly Color IdleColor = new Color(DimFloor, DimFloor, DimFloor, 1f);
+
+        private readonly List<Transform> _dots = [];
+        private readonly List<Renderer> _renderers = [];
+        private readonly List<Vector3> _baseScales = [];
+        private readonly List<float> _scales = [];
+        private readonly List<float> _velocities = [];
+
+        private BaseHandler _pages;
+        private int _lastPage = -1;
+
+        public void Initialize(GameObject uiObject, BaseHandler pages)
         {
-            Logging.Warning("No 'Dots' group under the UI, so the page dots stay static.");
-            return;
-        }
+            _pages = pages;
+            if (uiObject == null) return;
 
-        List<Transform> ordered = [];
-        for (int i = 0; i < container.childCount; i++)
-            ordered.Add(container.GetChild(i));
-
-        for (int i = 1; i < ordered.Count; i++)
-        {
-            Transform key = ordered[i];
-            int keyValue = DotSortKey(key);
-            int j = i - 1;
-            while (j >= 0 && DotSortKey(ordered[j]) > keyValue)
+            Transform container = NameUtils.FindChildRecursive(uiObject.transform, "Dots");
+            if (container == null)
             {
-                ordered[j + 1] = ordered[j];
-                j--;
+                Logging.Warning("no 'Dots' group under the UI, page dots won't update");
+                return;
             }
 
-            ordered[j + 1] = key;
-        }
+            List<Transform> ordered = [];
+            for (int i = 0; i < container.childCount; i++)
+                ordered.Add(container.GetChild(i));
 
-        for (int i = 0; i < ordered.Count; i++)
-        {
-            Transform dot = ordered[i];
-            _dots.Add(dot);
-            _renderers.Add(dot.GetComponent<Renderer>() ?? dot.GetComponentInChildren<Renderer>());
-            _baseScales.Add(dot.localScale);
-            _scales.Add(1f);
-            _velocities.Add(0f);
-        }
-
-        SyncVisibility();
-
-        _lastPage = _pages != null ? _pages.CurrentPage : 0;
-        ApplyImmediate(_lastPage);
-    }
-
-    public void Update()
-    {
-        if (_dots.Count == 0 || _pages == null) return;
-
-        int page = _pages.CurrentPage;
-        if (page != _lastPage)
-        {
-            _lastPage = page;
-            if (page >= 0 && page < _scales.Count)
+            for (int i = 1; i < ordered.Count; i++)
             {
-                _scales[page] = PopStartScale;
-                _velocities[page] = 0f;
+                Transform key = ordered[i];
+                int keyValue = DotSortKey(key);
+                int j = i - 1;
+                while (j >= 0 && DotSortKey(ordered[j]) > keyValue)
+                {
+                    ordered[j + 1] = ordered[j];
+                    j--;
+                }
+
+                ordered[j + 1] = key;
+            }
+
+            for (int i = 0; i < ordered.Count; i++)
+            {
+                Transform dot = ordered[i];
+                _dots.Add(dot);
+                _renderers.Add(dot.GetComponent<Renderer>() ?? dot.GetComponentInChildren<Renderer>());
+                _baseScales.Add(dot.localScale);
+                _scales.Add(1f);
+                _velocities.Add(0f);
+            }
+
+            SyncVisibility();
+
+            _lastPage = _pages != null ? _pages.CurrentPage : 0;
+            ApplyImmediate(_lastPage);
+        }
+
+        public void Update()
+        {
+            if (_dots.Count == 0 || _pages == null) return;
+
+            int page = _pages.CurrentPage;
+            if (page != _lastPage)
+            {
+                _lastPage = page;
+                if (page >= 0 && page < _scales.Count)
+                {
+                    _scales[page] = PopStartScale;
+                    _velocities[page] = 0f;
+                }
+            }
+
+            float dt = Mathf.Max(Time.unscaledDeltaTime, 0.0001f);
+            float decay = Mathf.Exp(-Damping * dt);
+            float breath = Mathf.Sin(Time.unscaledTime * BreathSpeed) * BreathAmount;
+
+            for (int i = 0; i < _dots.Count; i++)
+            {
+                Transform dot = _dots[i];
+                if (dot == null || !dot.gameObject.activeSelf) continue;
+
+                bool active = i == _lastPage;
+                float target = active ? ActiveScale + breath : 1f;
+
+                float velocity = _velocities[i];
+                velocity += (target - _scales[i]) * Stiffness * dt;
+                velocity *= decay;
+                _velocities[i] = velocity;
+
+                _scales[i] += velocity * dt;
+                dot.localScale = _baseScales[i] * _scales[i];
+
+                Tint(dot, i, active, dt);
             }
         }
 
-        float dt = Mathf.Max(Time.unscaledDeltaTime, 0.0001f);
-        float decay = Mathf.Exp(-Damping * dt);
-        float breath = Mathf.Sin(Time.unscaledTime * BreathSpeed) * BreathAmount;
-
-        for (int i = 0; i < _dots.Count; i++)
+        private void Tint(Transform dot, int index, bool active, float dt)
         {
-            Transform dot = _dots[i];
-            if (dot == null || !dot.gameObject.activeSelf) continue;
+            Renderer renderer = _renderers[index];
+            if (renderer == null) return;
 
-            bool active = i == _lastPage;
-            float target = active ? ActiveScale + breath : 1f;
+            Color current = renderer.material.color;
+            Color target = active ? ActiveColor : IdleColor;
+            float blend = 1f - Mathf.Exp(-ColorSpeed * dt);
 
-            float velocity = _velocities[i];
-            velocity += (target - _scales[i]) * Stiffness * dt;
-            velocity *= decay;
-            _velocities[i] = velocity;
-
-            _scales[i] += velocity * dt;
-            dot.localScale = _baseScales[i] * _scales[i];
-
-            Tint(dot, i, active, dt);
+            renderer.material.color = Color.Lerp(current, target, blend);
         }
-    }
 
-    private void Tint(Transform dot, int index, bool active, float dt)
-    {
-        Renderer renderer = _renderers[index];
-        if (renderer == null) return;
-
-        Color current = renderer.material.color;
-        Color target = active ? ActiveColor : IdleColor;
-        float blend = 1f - Mathf.Exp(-ColorSpeed * dt);
-
-        renderer.material.color = Color.Lerp(current, target, blend);
-    }
-
-    private void ApplyImmediate(int page)
-    {
-        float breath = Mathf.Sin(Time.unscaledTime * BreathSpeed) * BreathAmount;
-
-        for (int i = 0; i < _dots.Count; i++)
+        private void ApplyImmediate(int page)
         {
-            Transform dot = _dots[i];
-            if (dot == null) continue;
+            float breath = Mathf.Sin(Time.unscaledTime * BreathSpeed) * BreathAmount;
 
-            bool active = i == page;
-            _scales[i] = active ? ActiveScale + breath : 1f;
-            _velocities[i] = 0f;
-            dot.localScale = _baseScales[i] * _scales[i];
+            for (int i = 0; i < _dots.Count; i++)
+            {
+                Transform dot = _dots[i];
+                if (dot == null) continue;
 
-            Renderer renderer = _renderers[i];
-            if (renderer != null)
-                renderer.material.color = active ? ActiveColor : IdleColor;
+                bool active = i == page;
+                _scales[i] = active ? ActiveScale + breath : 1f;
+                _velocities[i] = 0f;
+                dot.localScale = _baseScales[i] * _scales[i];
+
+                Renderer renderer = _renderers[i];
+                if (renderer != null)
+                    renderer.material.color = active ? ActiveColor : IdleColor;
+            }
         }
-    }
 
-    private static int DotSortKey(Transform dot)
-    {
-        string name = dot.name;
-        int start = name.Length;
-        while (start > 0 && char.IsDigit(name[start - 1]))
-            start--;
-
-        if (start == name.Length) return 0;
-
-        return int.TryParse(name.Substring(start), out int number) ? number : 0;
-    }
-
-    private void SyncVisibility()
-    {
-        int pages = _pages != null ? _pages.PageCount : _dots.Count;
-
-        for (int i = 0; i < _dots.Count; i++)
+        private static int DotSortKey(Transform dot)
         {
-            if (_dots[i] == null) continue;
+            string name = dot.name;
+            int start = name.Length;
+            while (start > 0 && char.IsDigit(name[start - 1]))
+                start--;
 
-            bool needed = i < pages || pages <= 0;
-            if (_dots[i].gameObject.activeSelf != needed)
-                _dots[i].gameObject.SetActive(needed);
+            if (start == name.Length) return 0;
+
+            return int.TryParse(name.Substring(start), out int number) ? number : 0;
+        }
+
+        private void SyncVisibility()
+        {
+            int pages = _pages != null ? _pages.PageCount : _dots.Count;
+
+            for (int i = 0; i < _dots.Count; i++)
+            {
+                if (_dots[i] == null) continue;
+
+                bool needed = i < pages || pages <= 0;
+                if (_dots[i].gameObject.activeSelf != needed)
+                    _dots[i].gameObject.SetActive(needed);
+            }
         }
     }
 }

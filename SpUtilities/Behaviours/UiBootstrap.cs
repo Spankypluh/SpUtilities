@@ -1,74 +1,80 @@
+using SpUtilities.Behaviours.Networking;
+using SpUtilities.Pages;
+using SpUtilities.Tools;
 using UnityEngine;
 
-namespace SpUtilities;
-
-public class UiBootstrap : MonoBehaviour
+namespace SpUtilities.Behaviours
 {
-    public static UiBootstrap Instance { get; private set; }
-
-    public GameObject UiObject { get; private set; }
-
-    private ExpandController _expand;
-    private UINetworkManager _network;
-
-    public void Awake()
+    internal class UiBootstrap : MonoBehaviour
     {
-        if (Instance != null && Instance != this)
+        public static UiBootstrap Instance { get; private set; }
+
+        public GameObject UiObject { get; private set; }
+
+        private ExpandController _expand;
+        private UINetworkManager _network;
+
+        public void Awake()
         {
-            Destroy(gameObject);
-            return;
+            if (Instance != null && Instance != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
+
+            Instance = this;
         }
 
-        Instance = this;
-    }
+        public void Start() => BuildUi();
 
-    public void Start() => BuildUi();
-
-    private void BuildUi()
-    {
-        GameObject prefab = ContentLoader.LoadContent<GameObject>(Constants.UiPrefabName);
-        if (prefab == null)
+        private void BuildUi()
         {
-            Logging.Error($"Could not load the '{Constants.UiPrefabName}' prefab, so no forearm UI was created.");
-            return;
+            GameObject prefab = ContentLoader.LoadContent<GameObject>(Constants.UiPrefabName);
+            if (prefab == null)
+            {
+                Logging.Error($"couldn't load the '{Constants.UiPrefabName}' prefab, no UI");
+                return;
+            }
+
+            UiObject = Instantiate(prefab);
+            UiObject.name = Constants.UiPrefabName;
+            UiObject.transform.localScale = Constants.UiScale;
+            UiObject.SetActive(true);
+
+            _expand = gameObject.AddComponent<ExpandController>();
+            _expand.Initialize(UiObject);
+
+            MessageMenu.Bind(UiObject);
+
+            gameObject.AddComponent<RingColorController>().Initialize(UiObject);
+
+            gameObject.AddComponent<MediaBridge>();
+
+            ModRunner runner = gameObject.AddComponent<ModRunner>();
+            runner.Initialize(_expand);
+
+            BaseHandler pages = gameObject.AddComponent<BaseHandler>();
+            pages.Initialize(UiObject, _expand);
+
+            _network = gameObject.AddComponent<UINetworkManager>();
+            _network.Initialize(_expand, pages, pages.FindPage<MainPage>());
+            _expand.OnStateChanged += _network.OnUiStateChanged;
+
+            gameObject.AddComponent<DotIndicator>().Initialize(UiObject, pages);
+
+            gameObject.AddComponent<DesktopControls>().Initialize(_expand, pages);
         }
 
-        UiObject = Instantiate(prefab);
-        UiObject.name = Constants.UiPrefabName;
-        UiObject.transform.localScale = Constants.UiScale;
-        UiObject.SetActive(true);
+        public void OnDestroy()
+        {
+            if (Instance == this)
+                Instance = null;
 
-        _expand = gameObject.AddComponent<ExpandController>();
-        _expand.Initialize(UiObject);
+            if (_expand != null && _network != null)
+                _expand.OnStateChanged -= _network.OnUiStateChanged;
 
-        _network = gameObject.AddComponent<UINetworkManager>();
-        _network.Initialize(_expand);
-        _expand.OnStateChanged += _network.OnUiStateChanged;
-
-        gameObject.AddComponent<RingColorController>().Initialize(UiObject);
-
-        gameObject.AddComponent<MediaBridge>();
-
-        ModRunner runner = gameObject.AddComponent<ModRunner>();
-        runner.Initialize(_expand);
-
-        PageSystem pages = gameObject.AddComponent<PageSystem>();
-        pages.Initialize(UiObject, _expand);
-
-        gameObject.AddComponent<DotIndicator>().Initialize(UiObject, pages);
-
-        gameObject.AddComponent<DesktopControls>().Initialize(_expand, pages);
-    }
-
-    public void OnDestroy()
-    {
-        if (Instance == this)
-            Instance = null;
-
-        if (_expand != null && _network != null)
-            _expand.OnStateChanged -= _network.OnUiStateChanged;
-
-        if (UiObject != null)
-            Destroy(UiObject);
+            if (UiObject != null)
+                Destroy(UiObject);
+        }
     }
 }

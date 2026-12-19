@@ -1,28 +1,32 @@
 using Photon.Pun;
+using SpUtilities.Models.Mods;
+using SpUtilities.Tools;
 using UnityEngine;
 
-namespace SpUtilities;
-
-public class ModRunner : MonoBehaviour
+namespace SpUtilities.Behaviours
 {
-    private ExpandController _expand;
-
-    public void Initialize(ExpandController expand)
+    internal class ModRunner : MonoBehaviour
     {
-        _expand = expand;
+        private ExpandController _expand;
 
-        PhotonNetwork.AddCallbackTarget(RoomDiagnostics.Instance);
+        public void Initialize(ExpandController expand)
+        {
+            _expand = expand;
 
-        ModRegistry.RegisterDefaults();
-        ModRegistry.RestoreSaved();
+            PhotonNetwork.AddCallbackTarget(RoomDiagnostics.Instance);
+
+            ModRegistry.RegisterDefaults();
+            ModRegistry.RestoreSaved();
+        }
+
+        public void Update()
+        {
+            RoomDiagnostics.Instance.Tick();
+            ServerAnnounce.Tick();
+            ModRegistry.Tick(IsBrowsing());
+        }
+
+        private bool IsBrowsing() =>
+            _expand != null && _expand.IsOpen && ModConfig.EffectivePlacement == UiPlacement.Forearm;
     }
-
-    public void Update()
-    {
-        RoomDiagnostics.Instance.Tick();
-        ModRegistry.Tick(IsBrowsing());
-    }
-
-    private bool IsBrowsing() =>
-        _expand != null && _expand.IsOpen && ModConfig.EffectivePlacement == UiPlacement.Forearm;
 }
