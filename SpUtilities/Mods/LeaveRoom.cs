@@ -4,7 +4,7 @@ using System;
 
 namespace SpUtilities.Mods
 {
-    [SpMod("Leave Room", Order = 10)]
+    [SpMod("Leave Room", Order = 10, HasToggle = false)]
     internal static class LeaveRoom
     {
         private static bool _requested;

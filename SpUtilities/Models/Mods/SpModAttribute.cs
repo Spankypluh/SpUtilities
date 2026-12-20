@@ -9,6 +9,8 @@ namespace SpUtilities.Models.Mods
 
         public int Order { get; set; }
 
+        public bool HasToggle { get; set; } = true;
+
         public SpModAttribute(string name)
         {
             Name = string.IsNullOrEmpty(name) ? "Mod" : name;

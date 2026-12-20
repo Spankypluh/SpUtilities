@@ -58,7 +58,7 @@ namespace SpUtilities.Models.Mods
                 Action disable = disableMethod != null ? (Action)Delegate.CreateDelegate(typeof(Action), disableMethod) : null;
                 Action<bool> tick = tickMethod != null ? (Action<bool>)Delegate.CreateDelegate(typeof(Action<bool>), tickMethod) : null;
 
-                ModRegistry.Register(attribute.Name, enable, disable, tick);
+                ModRegistry.Register(attribute.Name, enable, disable, tick, attribute.HasToggle);
             }
             catch (Exception ex)
             {

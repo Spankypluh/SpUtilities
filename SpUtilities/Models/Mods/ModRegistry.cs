@@ -11,7 +11,7 @@ namespace SpUtilities.Models.Mods
     {
         private const float JoinGraceSeconds = 5f;
 
-        private static readonly string[] JoinSensitive = { "Tag All", "Tag Aura", "Tag Self" };
+        private static readonly string[] JoinSensitive = { "Tag All", "Tag Self" };
 
         private static readonly List<ModDefinition> Mods = [];
         private static readonly HashSet<ModDefinition> Suspended = new HashSet<ModDefinition>();
@@ -29,9 +29,9 @@ namespace SpUtilities.Models.Mods
             ModCatalog.RegisterAll();
         }
 
-        public static ModDefinition Register(string name, Action enable = null, Action disable = null, Action<bool> tick = null)
+        public static ModDefinition Register(string name, Action enable = null, Action disable = null, Action<bool> tick = null, bool hasToggle = true)
         {
-            ModDefinition mod = new ModDefinition(name, enable, disable, tick);
+            ModDefinition mod = new ModDefinition(name, enable, disable, tick, hasToggle);
             Mods.Add(mod);
             return mod;
         }

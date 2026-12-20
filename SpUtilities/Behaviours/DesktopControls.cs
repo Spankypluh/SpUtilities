@@ -55,8 +55,8 @@ namespace SpUtilities.Behaviours
                 if (up) CyclePage(-1);
                 if (down) CyclePage(1);
 
-                if (left) DesktopInput.PulseGrip(XRNode.RightHand);
-                if (right) DesktopInput.PulseGrip(XRNode.LeftHand);
+                if (left) DesktopInput.PulseGrip(XRNode.LeftHand);
+                if (right) DesktopInput.PulseGrip(XRNode.RightHand);
 
                 if (select) DesktopInput.PulseTrigger(XRNode.RightHand);
             }

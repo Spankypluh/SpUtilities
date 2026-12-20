@@ -31,10 +31,6 @@ namespace SpUtilities.Models.Mods
 
         internal const int InstantDriverAll = 2;
 
-        internal const int InstantDriverAura = 3;
-
-        internal static float TagAuraDistance => ModConfig.TagAuraRadius;
-
         internal static float _instantNextShot;
 
         internal static bool _instantLoggedIdle;
@@ -112,7 +108,6 @@ namespace SpUtilities.Models.Mods
 
             VRRig target;
             if (driver == InstantDriverGun) target = aim;
-            else if (driver == InstantDriverAura) target = FindTagAllTarget(manager, local, TagAuraDistance);
             else target = FindTagAllTarget(manager, local);
             if (target == null) return false;
 
@@ -159,16 +154,6 @@ namespace SpUtilities.Models.Mods
             }
 
             return best;
-        }
-
-        internal static bool WithinAura(VRRig rig)
-        {
-            if (rig == null) return false;
-
-            VRRig localRig = RigLocator.LocalRig;
-            if (localRig == null) return false;
-
-            return Vector3.Distance(rig.transform.position, localRig.transform.position) <= TagAuraDistance;
         }
 
         internal static bool InstantHolding(NetPlayer player)
@@ -273,7 +258,6 @@ namespace SpUtilities.Models.Mods
                         RigContainer container = containers[i];
                         VRRig rig = container == null ? null : container.Rig;
                         if (rig == null || rig.isMyPlayer || rig == RigLocator.LocalRig) continue;
-                        if (driver == InstantDriverAura && !WithinAura(rig)) continue;
                         if (InstantTagMasterOne(manager, tagManager, directInfection, local, rig)) reported++;
                     }
                 }

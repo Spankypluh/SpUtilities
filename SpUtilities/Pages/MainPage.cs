@@ -119,13 +119,13 @@ namespace SpUtilities.Pages
                 ModDefinition mirrorMod = ModRegistry.All[mirrorIndex];
 
                 ApplyMod(_modName, mirrorMod.Name, ref _modNameCache);
-                ApplyMod(_modStatus, PageBuilder.StatusLabel(info != null && info.SelectedModOn), ref _modStatusCache);
+                ApplyMod(_modStatus, mirrorMod.HasToggle ? PageBuilder.StatusLabel(info != null && info.SelectedModOn) : string.Empty, ref _modStatusCache);
                 return;
             }
 
             ModDefinition mod = ModRegistry.All[_modIndex];
             ApplyMod(_modName, mod.Name, ref _modNameCache);
-            ApplyMod(_modStatus, PageBuilder.StatusLabel(mod.Enabled), ref _modStatusCache);
+            ApplyMod(_modStatus, mod.HasToggle ? PageBuilder.StatusLabel(mod.Enabled) : string.Empty, ref _modStatusCache);
         }
 
         private static void ApplyMod(Text target, string value, ref string cache)

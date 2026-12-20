@@ -110,10 +110,10 @@ namespace SpUtilities.Behaviours
             if (_cyclePage.Pressed(ControllerInput.TriggerHeld(XRNode.LeftHand)))
                 CycleNext();
 
-            if (_moveDown.Pressed(ControllerInput.GripHeld(XRNode.LeftHand)))
+            if (_moveDown.Pressed(ControllerInput.GripHeld(XRNode.RightHand)))
                 CurrentPageComponent()?.Move(1);
 
-            if (_moveUp.Pressed(ControllerInput.GripHeld(XRNode.RightHand)))
+            if (_moveUp.Pressed(ControllerInput.GripHeld(XRNode.LeftHand)))
                 CurrentPageComponent()?.Move(-1);
 
             if (_select.Pressed(ControllerInput.TriggerHeld(XRNode.RightHand)))

@@ -20,9 +20,6 @@ namespace SpUtilities.Tools
         public static bool ButtonGunPress =>
             DesktopKeys.Held(KeyCode.Mouse0) || RightTriggerHeld();
 
-        public static bool TagAuraHeld =>
-            DesktopKeys.Held(KeyCode.Mouse0) || GripHeld(XRNode.LeftHand) || GripHeld(XRNode.RightHand);
-
         private static bool GripHeld(XRNode hand)
         {
             ControllerInputPoller poller = ControllerInputPoller.instance;

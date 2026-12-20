@@ -18,7 +18,6 @@ namespace SpUtilities
         private static ConfigEntry<float> _cameraOffsetX;
         private static ConfigEntry<float> _cameraOffsetY;
         private static ConfigEntry<float> _cameraYaw;
-        private static ConfigEntry<float> _tagAuraRadius;
         private static ConfigEntry<bool> _showBadgeTags;
         private static ConfigEntry<bool> _showPlayerColors;
         private static ConfigEntry<bool> _showInvalidFlag;
@@ -89,12 +88,6 @@ namespace SpUtilities
         {
             get => Get(_mirrorRemoteUi);
             set => Set(_mirrorRemoteUi, value);
-        }
-
-        public static float TagAuraRadius
-        {
-            get => Get(_tagAuraRadius, 2.5f);
-            set => Set(_tagAuraRadius, value);
         }
 
         public static float FlySpeed
@@ -174,11 +167,6 @@ namespace SpUtilities
 
             _enableDesktopKeys = file.Bind("Desktop", "EnableKeys", true,
                 "Let the desktop window drive the UI with the keyboard (arrows and Enter).");
-
-            _tagAuraRadius = file.Bind("TagAura", "Radius", 2.5f,
-                new ConfigDescription(
-                    "Tag Aura: how far around you the aura tags, in metres.",
-                    new AcceptableValueRange<float>(0.5f, 10f)));
         }
 
         private static bool Get(ConfigEntry<bool> entry) => entry != null && entry.Value;
