@@ -22,7 +22,7 @@ namespace SpUtilities.Behaviours
 
         public static MessageMenu Instance { get; private set; }
 
-        public static bool Blocked => Instance != null && Instance._showing;
+        public static bool Blocked => (Instance != null && Instance._showing) || VersionWarning.Showing;
 
         private Text _type;
         private TextMeshProUGUI _typeTmp;

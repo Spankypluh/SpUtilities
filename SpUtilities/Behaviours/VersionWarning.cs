@@ -13,6 +13,8 @@ namespace SpUtilities.Behaviours
         private const string LatestVersionUrl = "https://raw.githubusercontent.com/Spankypluh/SpUtilities/main/LatestVersion.txt";
         private const string ReleasesUrl = "https://github.com/Spankypluh/SpUtilities/releases/tag/v";
 
+        public static bool Showing { get; private set; }
+
         private GameObject _root;
         private Text _version;
         private TextMeshProUGUI _versionTmp;
@@ -77,6 +79,8 @@ namespace SpUtilities.Behaviours
         {
             SetPair(_version, _versionTmp, $"<color=#FF0000>{PluginInfo.Version}</color> > <color=#00FF00>{latest}</color>");
             SetPair(_github, _githubTmp, ReleasesUrl + latest);
+
+            Showing = true;
 
             if (_root != null)
                 _root.SetActive(true);
