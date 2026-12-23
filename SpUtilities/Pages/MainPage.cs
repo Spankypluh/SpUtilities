@@ -1,4 +1,5 @@
 using Photon.Pun;
+using Photon.Realtime;
 using SpUtilities.Behaviours;
 using SpUtilities.Behaviours.Networking;
 using SpUtilities.Models;
@@ -15,6 +16,7 @@ namespace SpUtilities.Pages
     {
         private const float RefreshInterval = 1f;
         private const float ModRefreshInterval = 0.5f;
+        private const float StatsInterval = 0.5f;
 
         private ExpandController _expand;
         private Text _name;
@@ -27,6 +29,10 @@ namespace SpUtilities.Pages
         private int _modIndex;
         private float _timer;
         private float _modTimer;
+        private Text _fps;
+        private Text _ping;
+        private int _statFrames;
+        private float _statTimer;
 
         public int SelectedModIndex => _modIndex;
 
@@ -42,6 +48,14 @@ namespace SpUtilities.Pages
             _day = FindField("Day");
             _modName = FindModField(PageParts.ModNameName);
             _modStatus = FindModField(PageParts.ToggleName);
+            _fps = FindField("Fps");
+            _ping = FindField("Ping");
+
+            if (_expand != null && _expand.IsMirror)
+            {
+                if (_fps != null) _fps.gameObject.SetActive(false);
+                if (_ping != null) _ping.gameObject.SetActive(false);
+            }
 
             if (_name == null || _time == null || _day == null)
                 Logging.Warning("Main page missing Name, Time or Day text");
@@ -73,6 +87,15 @@ namespace SpUtilities.Pages
             {
                 _modTimer = 0f;
                 RefreshMods();
+            }
+
+            _statFrames++;
+            _statTimer += Time.unscaledDeltaTime;
+            if (_statTimer >= StatsInterval)
+            {
+                RefreshStats();
+                _statFrames = 0;
+                _statTimer = 0f;
             }
         }
 
@@ -143,6 +166,26 @@ namespace SpUtilities.Pages
             SetText(_name, DisplayName());
             SetText(_time, now.ToString("h:mm tt"));
             SetText(_day, DayText(now));
+        }
+
+        private void RefreshStats()
+        {
+            if (_expand != null && _expand.IsMirror) return;
+
+            if (_fps != null)
+                SetText(_fps, $"FPS\n{Mathf.FloorToInt(_statFrames / _statTimer)}");
+
+            if (_ping == null) return;
+
+            int ping = PhotonNetwork.NetworkingClient is LoadBalancingClient client &&
+                client.LoadBalancingPeer is LoadBalancingPeer peer ? peer.RoundTripTime : -1;
+
+            bool show = ping != -1;
+            if (_ping.gameObject.activeSelf != show)
+                _ping.gameObject.SetActive(show);
+
+            if (show)
+                SetText(_ping, $"Ping\n{ping}");
         }
 
         private string DisplayName()

@@ -38,6 +38,7 @@ namespace SpUtilities.Behaviours.Networking
             gameObject.AddComponent<RingColorController>().InitializeMirror(gameObject, owner);
 
             MessageMenu.Hide(transform);
+            VersionWarning.Hide(transform);
         }
 
         public void SetOpen(bool open) => _expand?.SetOpen(open);

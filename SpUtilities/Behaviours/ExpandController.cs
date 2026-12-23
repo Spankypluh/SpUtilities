@@ -10,11 +10,10 @@ namespace SpUtilities.Behaviours
 {
     internal class ExpandController : MonoBehaviour
     {
-        private const float LookMaxDistance = 1.5f;
         private const float CloseDelay = 0.4f;
         private const float HoldTime = 0.12f;
         private const float AngleSmoothing = 16f;
-        private const float OpenSpeed = 7.8f;
+        private const float OpenSpeed = 6.4f;
         private const float MinDistance = 0.0001f;
 
         private UiScaleDriver _driver;
@@ -171,7 +170,7 @@ namespace SpUtilities.Behaviours
 
             if (_isOpen)
             {
-                if (_smoothedDist <= LookMaxDistance && _smoothedAngle < ModConfig.LookCloseAngle)
+                if (_smoothedDist <= ModConfig.LookCloseDistance && _smoothedAngle < ModConfig.LookCloseAngle)
                 {
                     _closeTimer = 0f;
                     return true;
@@ -183,7 +182,7 @@ namespace SpUtilities.Behaviours
 
             _closeTimer = 0f;
 
-            if (_smoothedDist <= LookMaxDistance && _smoothedAngle < ModConfig.LookOpenAngle)
+            if (_smoothedDist <= ModConfig.LookOpenDistance && _smoothedAngle < ModConfig.LookOpenAngle)
                 _holdTimer += Time.deltaTime;
             else
                 _holdTimer = 0f;

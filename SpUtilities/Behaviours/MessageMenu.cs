@@ -29,10 +29,9 @@ namespace SpUtilities.Behaviours
         private Text _message;
         private TextMeshProUGUI _messageTmp;
         private RectTransform _slideRect;
-        private RectTransform _slideParent;
-        private Image _slideImage;
-        private float _slideLeft;
-        private float _slideRight;
+        private Vector3 _slideBaseScale;
+        private Vector3 _slideBasePosition;
+        private Vector3 _slideWidthAxis;
         private AudioSource _audio;
         private bool _showing;
         private float _remaining;
@@ -106,7 +105,7 @@ namespace SpUtilities.Behaviours
             _remaining = _duration;
             _showing = true;
 
-            ApplyFill(1f);
+            ApplyFill(0f);
             gameObject.SetActive(true);
 
             PlayChime();
@@ -134,7 +133,7 @@ namespace SpUtilities.Behaviours
             if (!_showing) return;
 
             _remaining -= Time.unscaledDeltaTime;
-            ApplyFill(Mathf.Clamp01(_remaining / _duration));
+            ApplyFill(Mathf.Clamp01(1f - _remaining / _duration));
 
             if (_remaining > 0f) return;
 
@@ -162,31 +161,25 @@ namespace SpUtilities.Behaviours
             _slideRect = found as RectTransform;
             if (_slideRect == null) return;
 
-            _slideParent = _slideRect.parent as RectTransform;
-            _slideImage = _slideRect.GetComponent<Image>();
+            _slideBaseScale = _slideRect.localScale;
+            _slideBasePosition = _slideRect.localPosition;
 
-            if (_slideParent == null) return;
-
-            _slideLeft = _slideRect.rect.xMin - _slideParent.rect.xMin;
-            _slideRight = _slideRect.rect.xMax - _slideParent.rect.xMax;
+            Vector3 axis = _slideRect.TransformVector(Vector3.right);
+            Transform parent = _slideRect.parent;
+            _slideWidthAxis = parent != null ? parent.InverseTransformVector(axis) : axis;
         }
 
         private void ApplyFill(float ratio)
         {
             if (_slideRect == null) return;
 
-            if (_slideImage != null && _slideImage.type == Image.Type.Filled)
-            {
-                _slideImage.fillAmount = ratio;
-                return;
-            }
+            Vector3 scale = _slideBaseScale;
+            scale.x = _slideBaseScale.x * ratio;
+            _slideRect.localScale = scale;
 
-            if (_slideParent == null) return;
-
-            _slideRect.anchorMin = new Vector2(0f, _slideRect.anchorMin.y);
-            _slideRect.anchorMax = new Vector2(ratio, _slideRect.anchorMax.y);
-            _slideRect.offsetMin = new Vector2(_slideLeft, _slideRect.offsetMin.y);
-            _slideRect.offsetMax = new Vector2(_slideRight, _slideRect.offsetMax.y);
+            Vector3 position = _slideBasePosition;
+            position += _slideWidthAxis * (0.5f * _slideRect.sizeDelta.x * (ratio - 1f));
+            _slideRect.localPosition = position;
         }
 
         private void BindText(string childName, out Text text, out TextMeshProUGUI tmp)

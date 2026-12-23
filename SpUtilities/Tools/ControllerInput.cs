@@ -8,7 +8,10 @@ namespace SpUtilities.Tools
         private const float TriggerThreshold = 0.5f;
 
         public static bool GripHeld(XRNode hand) =>
-            DesktopInput.GripHeld(hand) || ControllerInputPoller.GripFloat(hand) > GripThreshold;
+            DesktopInput.GripHeld(hand) || PhysicalGripHeld(hand);
+
+        public static bool PhysicalGripHeld(XRNode hand) =>
+            ControllerInputPoller.GripFloat(hand) > GripThreshold;
 
         public static bool TriggerHeld(XRNode hand) =>
             DesktopInput.TriggerHeld(hand) || ControllerInputPoller.TriggerFloat(hand) > TriggerThreshold;

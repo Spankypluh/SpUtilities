@@ -123,6 +123,10 @@ namespace SpUtilities.Pages
 
         public void Move(int delta)
         {
+            if (ControllerInput.PhysicalGripHeld(XRNode.RightHand) ||
+                ControllerInput.PhysicalGripHeld(XRNode.LeftHand))
+                return;
+
             if (delta > 0)
                 MediaBridge.Instance?.SendCommand("Next");
             else if (delta < 0)

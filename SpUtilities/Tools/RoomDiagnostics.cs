@@ -15,6 +15,7 @@ namespace SpUtilities.Tools
         private ClientState _state;
         private bool _stateKnown;
         private bool _hasJoinStart;
+        private bool _seenFirstJoin;
         private DateTime _joinStartedAt;
 
         private static string Trim(string text)
@@ -104,6 +105,14 @@ namespace SpUtilities.Tools
         public void OnJoinedRoom()
         {
             Logging.Info("[NET] joined room");
+
+            if (!_seenFirstJoin)
+            {
+                _seenFirstJoin = true;
+                return;
+            }
+
+            MessageMenu.Instance?.Show("Joined room", PhotonNetwork.CurrentRoom != null ? PhotonNetwork.CurrentRoom.Name : "unknown");
         }
 
         public void OnCreatedRoom()
@@ -124,8 +133,12 @@ namespace SpUtilities.Tools
         public void OnJoinRoomFailed(short returnCode, string message)
         {
             Logging.Warning($"[NET] join failed rc={returnCode} msg={Trim(message)}");
+            if (IsRoomMissing(message)) return;
             MessageMenu.Instance?.Show("Room error", Trim(message), NotificationKind.Error);
         }
+
+        private static bool IsRoomMissing(string message) =>
+            message != null && message.IndexOf("does not exist", StringComparison.OrdinalIgnoreCase) >= 0;
 
         public void OnCreateRoomFailed(short returnCode, string message)
         {

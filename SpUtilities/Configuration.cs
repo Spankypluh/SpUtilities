@@ -25,6 +25,8 @@ namespace SpUtilities
         private static ConfigEntry<bool> _enableDesktopKeys;
         private static ConfigEntry<float> _lookOpenAngle;
         private static ConfigEntry<float> _lookCloseAngle;
+        private static ConfigEntry<float> _lookOpenDistance;
+        private static ConfigEntry<float> _lookCloseDistance;
         private static ConfigEntry<float> _flySpeed;
 
         public static UiPlacement EffectivePlacement =>
@@ -74,7 +76,7 @@ namespace SpUtilities
 
         public static float LookOpenAngle
         {
-            get => Get(_lookOpenAngle, 42f);
+            get => Get(_lookOpenAngle, 30f);
             set => Set(_lookOpenAngle, value);
         }
 
@@ -82,6 +84,18 @@ namespace SpUtilities
         {
             get => Mathf.Max(Get(_lookCloseAngle, 50f), LookOpenAngle + 2f);
             set => Set(_lookCloseAngle, value);
+        }
+
+        public static float LookOpenDistance
+        {
+            get => Get(_lookOpenDistance, 0.45f);
+            set => Set(_lookOpenDistance, value);
+        }
+
+        public static float LookCloseDistance
+        {
+            get => Mathf.Max(Get(_lookCloseDistance, 0.45f), LookOpenDistance);
+            set => Set(_lookCloseDistance, value);
         }
 
         public static bool MirrorRemoteUi
@@ -147,7 +161,7 @@ namespace SpUtilities
             _showInvalidFlag = file.Bind("Scoreboard", "ShowInvalidFlag", true,
                 "Show a red Invalid Cosmetic tag on players wearing something they don't own.");
 
-            _lookOpenAngle = file.Bind("UI", "LookOpenAngle", 42f,
+            _lookOpenAngle = file.Bind("UI", "LookOpenAngle", 30f,
                 new ConfigDescription(
                     "Forearm UI: head angle at which the UI opens.",
                     new AcceptableValueRange<float>(30f, 48f)));
@@ -156,6 +170,16 @@ namespace SpUtilities
                 new ConfigDescription(
                     "Forearm UI: head angle at which the UI closes; kept at least 2 degrees above the open angle.",
                     new AcceptableValueRange<float>(32f, 60f)));
+
+            _lookOpenDistance = file.Bind("UI", "LookOpenDistance", 0.45f,
+                new ConfigDescription(
+                    "Forearm UI: head distance in metres at which the UI will open; opening needs you close to it.",
+                    new AcceptableValueRange<float>(0.3f, 1.5f)));
+
+            _lookCloseDistance = file.Bind("UI", "LookCloseDistance", 0.45f,
+                new ConfigDescription(
+                    "Forearm UI: head distance in metres the UI tolerates while open; beyond this it closes.",
+                    new AcceptableValueRange<float>(0.3f, 5f)));
 
             _flySpeed = file.Bind("Mods", "FlySpeed", 10f,
                 new ConfigDescription(

@@ -12,7 +12,7 @@ namespace SpUtilities.Behaviours
         public GameObject UiObject { get; private set; }
 
         private ExpandController _expand;
-        private UINetworkManager _network;
+        private NetworkedUI _network;
 
         public void Awake()
         {
@@ -46,6 +46,8 @@ namespace SpUtilities.Behaviours
 
             MessageMenu.Bind(UiObject);
 
+            gameObject.AddComponent<VersionWarning>().Initialize(UiObject);
+
             gameObject.AddComponent<RingColorController>().Initialize(UiObject);
 
             gameObject.AddComponent<MediaBridge>();
@@ -56,7 +58,7 @@ namespace SpUtilities.Behaviours
             BaseHandler pages = gameObject.AddComponent<BaseHandler>();
             pages.Initialize(UiObject, _expand);
 
-            _network = gameObject.AddComponent<UINetworkManager>();
+            _network = gameObject.AddComponent<NetworkedUI>();
             _network.Initialize(_expand, pages, pages.FindPage<MainPage>());
             _expand.OnStateChanged += _network.OnUiStateChanged;
 
