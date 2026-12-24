@@ -2,13 +2,13 @@ using Photon.Realtime;
 using SpUtilities.Tools;
 using UnityEngine;
 
-namespace SpUtilities.Behaviours.Networking
+namespace SpUtilities.Behaviours
 {
     internal class RemoteUI : MonoBehaviour
     {
+        private MirrorInfo _info;
         private ExpandController _expand;
         private BaseHandler _pages;
-        private MirrorInfo _info;
 
         public static RemoteUI Create(Transform forearm, Player owner, bool isOpen)
         {

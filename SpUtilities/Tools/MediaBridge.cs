@@ -24,6 +24,7 @@ namespace SpUtilities.Tools
             public double EndTime;
             public double Position;
             public string PlaybackStatus;
+            public string Thumbnail;
         }
 
         public static MediaBridge Instance { get; private set; }
@@ -289,6 +290,7 @@ namespace SpUtilities.Tools
                     {
                         media.Title = (string)obj["Title"];
                         media.Artist = (string)obj["Artist"];
+                        media.Thumbnail = (string)obj["Thumbnail"];
                         OnMediaChanged?.Invoke();
                     }
                     break;

@@ -1,7 +1,7 @@
 using Photon.Realtime;
 using SpUtilities.Tools;
 
-namespace SpUtilities.Behaviours.Networking
+namespace SpUtilities.Behaviours
 {
     internal sealed class MirrorInfo
     {

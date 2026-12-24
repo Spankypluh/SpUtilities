@@ -1,7 +1,6 @@
 using Photon.Pun;
 using Photon.Realtime;
 using SpUtilities.Behaviours;
-using SpUtilities.Behaviours.Networking;
 using SpUtilities.Models;
 using SpUtilities.Models.Mods;
 using SpUtilities.Models.UI;

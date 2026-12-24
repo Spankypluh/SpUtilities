@@ -2,6 +2,7 @@ using SpUtilities.Behaviours;
 using SpUtilities.Models;
 using SpUtilities.Tools;
 using System;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -15,6 +16,9 @@ namespace SpUtilities.Pages
         private const float FillSmoothDuration = 0.12f;
         private const float PendingPlaybackDuration = 1.25f;
         private const float MinFitScale = 0.5f;
+        private const int AccentSampleBudget = 4096;
+        private const float AccentMinValue = 0.55f;
+        private const float MinHueGap = 0.08f;
 
         private readonly PressDetector _nextPress = new();
         private readonly PressDetector _prevPress = new();
@@ -33,6 +37,14 @@ namespace SpUtilities.Pages
         private RectTransform _fillRect;
         private Transform _playIcon;
         private Transform _pauseIcon;
+        private Transform _albumCover;
+        private RawImage _coverRaw;
+        private Image _coverImage;
+        private Texture2D _coverTexture;
+        private string _lastThumbnail;
+        private RingColorController _rings;
+        private Color? _accentTop;
+        private Color? _accentBottom;
 
         private float _fillRatio;
         private float _fillVelocity;
@@ -52,6 +64,9 @@ namespace SpUtilities.Pages
         public void Initialize(GameObject uiObject, ExpandController expand)
         {
             _expand = expand;
+            _rings = uiObject != null ? uiObject.GetComponent<RingColorController>() : null;
+            if (_rings == null && expand != null)
+                _rings = expand.GetComponent<RingColorController>();
 
             _songName = Find("Song Name");
             _artist = Find("Artist");
@@ -64,6 +79,13 @@ namespace SpUtilities.Pages
             Transform playPause = Find("PlayPause");
             _playIcon = playPause != null ? NameUtils.FindChildRecursive(playPause, "Play") : null;
             _pauseIcon = playPause != null ? NameUtils.FindChildRecursive(playPause, "Pause") : null;
+
+            _albumCover = Find("AlbumCover");
+            if (_albumCover != null)
+            {
+                _coverRaw = _albumCover.GetComponent<RawImage>();
+                _coverImage = _albumCover.GetComponent<Image>();
+            }
 
             ApplyFit(_songName);
             ApplyFit(_artist);
@@ -99,7 +121,12 @@ namespace SpUtilities.Pages
         {
             _lastPositionSecond = -1;
             _lastLengthSecond = -1;
+
+            if (_accentTop.HasValue && _accentBottom.HasValue)
+                _rings?.SetAccent(_accentTop.Value, _accentBottom.Value);
         }
+
+        public void OnDisable() => _rings?.ClearAccent();
 
         public void Update()
         {
@@ -234,7 +261,7 @@ namespace SpUtilities.Pages
                 if (lengthSecond != _lastLengthSecond)
                 {
                     _lastLengthSecond = lengthSecond;
-                    SetText(_length, FormatTime(lengthSecond));
+                    SetText(_length, "-" + FormatTime(lengthSecond));
                 }
             }
             else if (_lastPositionSecond != -1)
@@ -285,10 +312,182 @@ namespace SpUtilities.Pages
 
             SetFittedText(_songName, title, ref _lastTitle, ref _songBaseScale);
             SetFittedText(_artist, artist, ref _lastArtist, ref _artistBaseScale);
+
+            UpdateAlbumCover(session);
+        }
+
+        private void UpdateAlbumCover(MediaBridge.Session session)
+        {
+            if (_coverRaw == null && _coverImage == null) return;
+
+            string thumbnail = session?.Thumbnail;
+            if (string.Equals(thumbnail, _lastThumbnail, StringComparison.Ordinal)) return;
+            _lastThumbnail = thumbnail;
+
+            if (string.IsNullOrEmpty(thumbnail))
+            {
+                ClearAlbumCover();
+                return;
+            }
+
+            byte[] data;
+            try
+            {
+                data = Convert.FromBase64String(thumbnail);
+            }
+            catch (FormatException)
+            {
+                return;
+            }
+
+            Texture2D texture = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            if (!texture.LoadImage(data))
+            {
+                Destroy(texture);
+                return;
+            }
+
+            texture.filterMode = FilterMode.Bilinear;
+
+            if (_coverTexture != null)
+                Destroy(_coverTexture);
+            _coverTexture = texture;
+
+            if (_coverRaw != null)
+                _coverRaw.texture = texture;
+
+            if (_coverImage != null)
+            {
+                _coverImage.sprite = Sprite.Create(
+                    texture,
+                    new Rect(0f, 0f, texture.width, texture.height),
+                    new Vector2(0.5f, 0.5f));
+                _coverImage.preserveAspect = true;
+            }
+
+            VibrantPair pair = FindMostVibrant(texture);
+            _accentTop = pair.Top;
+            _accentBottom = pair.Bottom;
+            if (isActiveAndEnabled && _accentTop.HasValue && _accentBottom.HasValue)
+                _rings?.SetAccent(_accentTop.Value, _accentBottom.Value);
+        }
+
+        private readonly struct VibrantPair
+        {
+            public readonly Color? Top;
+            public readonly Color? Bottom;
+
+            public VibrantPair(Color? top, Color? bottom)
+            {
+                Top = top;
+                Bottom = bottom;
+            }
+        }
+
+        private static VibrantPair FindMostVibrant(Texture2D texture)
+        {
+            Color32[] pixels;
+            try
+            {
+                pixels = texture.GetPixels32();
+            }
+            catch (UnityException)
+            {
+                return new VibrantPair(Color.magenta, Color.magenta);
+            }
+
+            if (pixels.Length == 0) return new VibrantPair(Color.magenta, Color.magenta);
+
+            int stride = Mathf.Max(1, pixels.Length / AccentSampleBudget);
+
+            Dictionary<int, int> counts = [];
+            Dictionary<int, Vector3> sums = [];
+
+            for (int i = 0; i < pixels.Length; i += stride)
+            {
+                Color32 p = pixels[i];
+                int key = (p.r >> 4 << 8) | (p.g >> 4 << 4) | (p.b >> 4);
+
+                counts[key] = counts.TryGetValue(key, out int c) ? c + 1 : 1;
+                sums.TryGetValue(key, out Vector3 sum);
+                sums[key] = sum + new Vector3(p.r, p.g, p.b);
+            }
+
+            float bestScore = -1f;
+            float bestHue = 0f;
+            Color best = Color.magenta;
+
+            float secondScore = -1f;
+            Color second = Color.magenta;
+
+            foreach (KeyValuePair<int, int> entry in counts)
+            {
+                Vector3 sum = sums[entry.Key];
+                Color color = new Color(sum.x / entry.Value / 255f,
+                    sum.y / entry.Value / 255f, sum.z / entry.Value / 255f);
+
+                Color.RGBToHSV(color, out float hue, out float saturation, out float value);
+                if (value < 0.2f) continue;
+
+                float score = entry.Value * (0.25f + saturation);
+
+                if (score > bestScore)
+                {
+                    secondScore = bestScore;
+                    second = best;
+
+                    bestScore = score;
+                    best = Color.HSVToRGB(hue, saturation, Mathf.Max(value, AccentMinValue));
+                    bestHue = hue;
+                    continue;
+                }
+
+                float hueGap = Mathf.Abs(hue - bestHue);
+                hueGap = Mathf.Min(hueGap, 1f - hueGap);
+                if (hueGap < MinHueGap) continue;
+
+                if (score <= secondScore) continue;
+
+                secondScore = score;
+                second = Color.HSVToRGB(hue, saturation, Mathf.Max(value, AccentMinValue));
+            }
+
+            if (bestScore < 0f) return new VibrantPair(Color.magenta, Color.magenta);
+
+            if (secondScore < 0f)
+                second = GetComplement(best);
+
+            return new VibrantPair(best, second);
+        }
+
+        private static Color GetComplement(Color color)
+        {
+            Color.RGBToHSV(color, out float hue, out float saturation, out float value);
+            hue = (hue - 1f / 6f + 1f) % 1f;
+            return Color.HSVToRGB(hue, saturation, value);
+        }
+
+        private void ClearAlbumCover()
+        {
+            if (_coverTexture != null)
+            {
+                Destroy(_coverTexture);
+                _coverTexture = null;
+            }
+
+            if (_coverRaw != null)
+                _coverRaw.texture = null;
+
+            if (_coverImage != null)
+                _coverImage.sprite = null;
+
+            _accentTop = null;
+            _accentBottom = null;
+            _rings?.ClearAccent();
         }
 
         private static string FormatTime(int totalSeconds) =>
-            TimeSpan.FromSeconds(totalSeconds).ToString("mm\\:ss");
+            $"{totalSeconds / 60}:{totalSeconds % 60:00}";
 
         private Transform Find(string childName) =>
             NameUtils.FindChildRecursive(transform, childName);
