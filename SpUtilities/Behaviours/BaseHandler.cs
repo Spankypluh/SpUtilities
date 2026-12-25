@@ -15,6 +15,7 @@ namespace SpUtilities.Behaviours
             new PageEntry("Main", "Main", "Created by Spanky (0m3rta_.)", typeof(MainPage)),
             new PageEntry("PageTemp", "Scoreboard", "Players in this room.", typeof(Scoreboard)),
             new PageEntry("Media", "Media", "Controls the system media player: now playing, timeline and transport.", typeof(MediaPage), "PageTemp"),
+            new PageEntry("Friends", "Friends", "Your Gorilla Tag friends.", typeof(FriendsPage)),
         ];
 
         private readonly List<Transform> _roots = [];
