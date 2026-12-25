@@ -157,10 +157,7 @@ namespace SpUtilities.Pages
             if (!string.IsNullOrWhiteSpace(name)) return name.Trim();
 
             string linkId = friend?.Presence?.FriendLinkId;
-            if (string.IsNullOrEmpty(linkId)) return "Unknown";
-
-            int tail = Mathf.Max(0, linkId.Length - 6);
-            return $"Friend {linkId.Substring(tail)}";
+            return string.IsNullOrEmpty(linkId) ? string.Empty : linkId;
         }
 
         private static void ApplyStatus(FriendRow row, FriendBackendController.Friend friend)
