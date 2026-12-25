@@ -15,8 +15,6 @@ namespace SpUtilities.Pages
     {
         private const int RowsPerPage = 10;
         private const float RefreshInterval = 10f;
-        private static readonly Color OnlineColor = new Color(0.35f, 0.92f, 0.45f, 1f);
-        private static readonly Color OfflineColor = new Color(0.92f, 0.32f, 0.32f, 1f);
 
         private readonly List<GameObject> _rows = [];
         private readonly List<FriendBackendController.Friend> _friends = [];
@@ -120,12 +118,8 @@ namespace SpUtilities.Pages
 
                 SetText(row, "Name", FriendName(friend));
                 SetText(row, "Status", online
-                    ? $"Status: Online | Room: \"{roomId}\""
-                    : "Status: Offline");
-
-                Text status = FindText(row, "Status");
-                if (status != null)
-                    status.color = online ? OnlineColor : OfflineColor;
+                    ? $"Status: <color=green>Online</color> | Room: \"{roomId}\""
+                    : "Status: <color=red>Offline</color>");
 
                 row.gameObject.SetActive(true);
             }
