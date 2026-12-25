@@ -111,7 +111,7 @@ namespace SpUtilities.Pages
                 FriendBackendController.Friend friend = visible[start + i];
                 FriendRow row = _rows[i];
 
-                row.SetName(GetFriendName(friend));
+                row.SetName(ResolveFriendName(friend));
                 ApplyStatus(row, friend);
                 row.SetActive(true);
             }
@@ -140,8 +140,8 @@ namespace SpUtilities.Pages
             bool rightOnline = IsOnline(right);
             if (leftOnline != rightOnline) return leftOnline ? -1 : 1;
 
-            string leftName = GetFriendName(left);
-            string rightName = GetFriendName(right);
+            string leftName = FriendDisplayName(left);
+            string rightName = FriendDisplayName(right);
             return string.Compare(leftName, rightName, StringComparison.OrdinalIgnoreCase);
         }
 
@@ -151,14 +151,33 @@ namespace SpUtilities.Pages
             return !string.IsNullOrEmpty(roomId);
         }
 
-        private static string GetFriendName(FriendBackendController.Friend friend)
+        private static string FriendDisplayName(FriendBackendController.Friend friend)
         {
             string name = friend?.Presence?.UserName;
             if (!string.IsNullOrWhiteSpace(name)) return name.Trim();
 
             string linkId = friend?.Presence?.FriendLinkId;
-            return string.IsNullOrEmpty(linkId) ? string.Empty : linkId;
+            if (string.IsNullOrEmpty(linkId)) return string.Empty;
+
+            return FriendNameResolver.TryGetName(linkId, out string resolved) ? resolved : linkId;
         }
+
+        private string ResolveFriendName(FriendBackendController.Friend friend)
+        {
+            string name = friend?.Presence?.UserName;
+            if (!string.IsNullOrWhiteSpace(name)) return name.Trim();
+
+            string linkId = friend?.Presence?.FriendLinkId;
+            if (string.IsNullOrEmpty(linkId)) return string.Empty;
+
+            if (FriendNameResolver.TryGetName(linkId, out string resolved))
+                return resolved;
+
+            FriendNameResolver.Resolve(linkId, MarkDirty);
+            return linkId;
+        }
+
+        private void MarkDirty() => _dirty = true;
 
         private static void ApplyStatus(FriendRow row, FriendBackendController.Friend friend)
         {
