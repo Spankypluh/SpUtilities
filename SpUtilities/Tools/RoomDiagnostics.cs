@@ -133,12 +133,10 @@ namespace SpUtilities.Tools
         public void OnJoinRoomFailed(short returnCode, string message)
         {
             Logging.Warning($"[NET] join failed rc={returnCode} msg={Trim(message)}");
-            if (IsRoomMissing(message)) return;
-            MessageMenu.Instance?.Show("Photon", "Room is full", NotificationKind.Photon);
+            if (returnCode == 32765)
+                MessageMenu.Instance?.Show("Photon", "Room is full", NotificationKind.Photon);
         }
 
-        private static bool IsRoomMissing(string message) =>
-            message != null && message.IndexOf("does not exist", StringComparison.OrdinalIgnoreCase) >= 0;
 
         public void OnCreateRoomFailed(short returnCode, string message)
         {
