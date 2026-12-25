@@ -12,7 +12,7 @@ namespace SpUtilities.Tools
         public static void Apply()
         {
             _harmony = new Harmony(PluginInfo.GUID + ".questnotify");
-            _harmony.PatchAll(typeof(QuestNotify).Assembly);
+            _harmony.PatchAll(typeof(QuestNotify));
         }
 
         private static void Postfix(int questId, bool isDaily)

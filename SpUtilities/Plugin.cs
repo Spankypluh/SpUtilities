@@ -13,6 +13,7 @@ namespace SpUtilities
             ModConfig.Bind(Config);
             DisconnectTrace.Apply();
             QuestNotify.Apply();
+            MothershipNotify.Apply();
             GorillaTagger.OnPlayerSpawned(OnPlayerSpawned);
         }
 

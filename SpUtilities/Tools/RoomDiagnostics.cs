@@ -1,4 +1,5 @@
 using ExitGames.Client.Photon;
+using GorillaNetworking;
 using Photon.Pun;
 using Photon.Realtime;
 using SpUtilities.Behaviours;
@@ -16,6 +17,7 @@ namespace SpUtilities.Tools
         private bool _stateKnown;
         private bool _hasJoinStart;
         private DateTime _joinStartedAt;
+        private bool _wasRoomAllowed = true;
 
         private static string Trim(string text)
         {
@@ -34,6 +36,15 @@ namespace SpUtilities.Tools
 
         public void Tick()
         {
+            if (GorillaComputer.hasInstance)
+            {
+                bool roomAllowed = !GorillaComputer.instance.roomNotAllowed;
+                if (_wasRoomAllowed && !roomAllowed)
+                    MessageMenu.Instance?.Show("Photon", "Room inaccessible", NotificationKind.Photon);
+
+                _wasRoomAllowed = roomAllowed;
+            }
+
             ClientState state = PhotonNetwork.NetworkClientState;
             if (_stateKnown && state == _state) return;
 
@@ -111,7 +122,6 @@ namespace SpUtilities.Tools
         {
             string room = PhotonNetwork.CurrentRoom != null ? PhotonNetwork.CurrentRoom.Name : "unknown";
             Logging.Info($"[NET] joined room {room}");
-            MessageMenu.Instance?.Show("Room", "You joined \"" + room + "\"", NotificationKind.Room);
         }
 
         public void OnCreatedRoom()
@@ -127,7 +137,6 @@ namespace SpUtilities.Tools
         public void OnLeftRoom()
         {
             Logging.Info("[NET] left room");
-            MessageMenu.Instance?.Show("Room", "You left the room", NotificationKind.Room);
         }
 
         public void OnJoinRoomFailed(short returnCode, string message)
@@ -141,6 +150,8 @@ namespace SpUtilities.Tools
         public void OnCreateRoomFailed(short returnCode, string message)
         {
             Logging.Warning($"[NET] create failed rc={returnCode} msg={Trim(message)}");
+            if (returnCode == 32765)
+                MessageMenu.Instance?.Show("Photon", "Room is full", NotificationKind.Photon);
         }
 
         public void OnJoinRandomFailed(short returnCode, string message)

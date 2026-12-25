@@ -40,7 +40,7 @@ namespace SpUtilities.Behaviours
 
         private static readonly Color QuestColor = new Color(0.3f, 1f, 0.4f);
         private static readonly Color PhotonColor = new Color(1f, 0.6f, 0.1f);
-        private static readonly Color RoomColor = new Color(0.3f, 0.6f, 1f);
+        private static readonly Color MothershipColor = new Color(0.9f, 0.2f, 0.2f);
 
         public static MessageMenu Bind(GameObject uiObject)
         {
@@ -118,7 +118,7 @@ namespace SpUtilities.Behaviours
             {
                 NotificationKind.Quest => QuestColor,
                 NotificationKind.Photon => PhotonColor,
-                NotificationKind.Room => RoomColor,
+                NotificationKind.Mothership => MothershipColor,
                 _ => _messageColor,
             };
 

@@ -5,6 +5,6 @@ namespace SpUtilities.Models
         Default,
         Quest,
         Photon,
-        Room,
+        Mothership,
     }
 }
