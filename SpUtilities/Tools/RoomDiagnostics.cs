@@ -15,7 +15,6 @@ namespace SpUtilities.Tools
         private ClientState _state;
         private bool _stateKnown;
         private bool _hasJoinStart;
-        private bool _seenFirstJoin;
         private DateTime _joinStartedAt;
 
         private static string Trim(string text)
@@ -57,6 +56,11 @@ namespace SpUtilities.Tools
         {
             string room = PhotonNetwork.CurrentRoom != null ? PhotonNetwork.CurrentRoom.Name : "none";
             Logging.Info($"[NET] disconnected cause={cause} room={room} {JoinAgeText}");
+
+            if (cause == DisconnectCause.None || cause == DisconnectCause.DisconnectByClientLogic)
+                return;
+
+            MessageMenu.Instance?.Show("Photon", $"Disconnected: {cause}", NotificationKind.Photon);
         }
 
         public void OnPlayerEnteredRoom(Player newPlayer)
@@ -100,19 +104,14 @@ namespace SpUtilities.Tools
         public void OnCustomAuthenticationFailed(string debugMessage)
         {
             Logging.Warning($"[NET] authentication failed: {debugMessage}");
+            MessageMenu.Instance?.Show("Photon", "Custom auth failed", NotificationKind.Photon);
         }
 
         public void OnJoinedRoom()
         {
-            Logging.Info("[NET] joined room");
-
-            if (!_seenFirstJoin)
-            {
-                _seenFirstJoin = true;
-                return;
-            }
-
-            MessageMenu.Instance?.Show("Joined room", PhotonNetwork.CurrentRoom != null ? PhotonNetwork.CurrentRoom.Name : "unknown");
+            string room = PhotonNetwork.CurrentRoom != null ? PhotonNetwork.CurrentRoom.Name : "unknown";
+            Logging.Info($"[NET] joined room {room}");
+            MessageMenu.Instance?.Show("Room", "You joined \"" + room + "\"", NotificationKind.Room);
         }
 
         public void OnCreatedRoom()
@@ -128,13 +127,14 @@ namespace SpUtilities.Tools
         public void OnLeftRoom()
         {
             Logging.Info("[NET] left room");
+            MessageMenu.Instance?.Show("Room", "You left the room", NotificationKind.Room);
         }
 
         public void OnJoinRoomFailed(short returnCode, string message)
         {
             Logging.Warning($"[NET] join failed rc={returnCode} msg={Trim(message)}");
             if (IsRoomMissing(message)) return;
-            MessageMenu.Instance?.Show("Room error", Trim(message), NotificationKind.Error);
+            MessageMenu.Instance?.Show("Photon", "Room is full", NotificationKind.Photon);
         }
 
         private static bool IsRoomMissing(string message) =>
@@ -143,13 +143,13 @@ namespace SpUtilities.Tools
         public void OnCreateRoomFailed(short returnCode, string message)
         {
             Logging.Warning($"[NET] create failed rc={returnCode} msg={Trim(message)}");
-            MessageMenu.Instance?.Show("Room error", Trim(message), NotificationKind.Error);
         }
 
         public void OnJoinRandomFailed(short returnCode, string message)
         {
             Logging.Warning($"[NET] joinrandom failed rc={returnCode} msg={Trim(message)}");
-            MessageMenu.Instance?.Show("Room error", Trim(message), NotificationKind.Error);
+            if (returnCode == 32765)
+                MessageMenu.Instance?.Show("Photon", "Room is full", NotificationKind.Photon);
         }
 
         public void OnFriendListUpdate(List<FriendInfo> friendList)

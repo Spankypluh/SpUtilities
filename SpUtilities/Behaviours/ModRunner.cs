@@ -22,7 +22,6 @@ namespace SpUtilities.Behaviours
         public void Update()
         {
             RoomDiagnostics.Instance.Tick();
-            ServerAnnounce.Tick();
             ModRegistry.Tick(IsBrowsing());
         }
 

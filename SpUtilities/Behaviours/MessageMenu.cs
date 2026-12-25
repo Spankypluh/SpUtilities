@@ -38,9 +38,9 @@ namespace SpUtilities.Behaviours
         private float _duration;
         private Color _messageColor = Color.white;
 
-        private static readonly Color ErrorColor = new(1f, 0.55f, 0f);
-        private static readonly Color WarnColor = new(0.95f, 0.18f, 0.18f);
-        private static readonly Color QuestColor = new(0.3f, 1f, 0.4f);
+        private static readonly Color QuestColor = new Color(0.3f, 1f, 0.4f);
+        private static readonly Color PhotonColor = new Color(1f, 0.6f, 0.1f);
+        private static readonly Color RoomColor = new Color(0.3f, 0.6f, 1f);
 
         public static MessageMenu Bind(GameObject uiObject)
         {
@@ -116,9 +116,9 @@ namespace SpUtilities.Behaviours
         {
             Color color = kind switch
             {
-                NotificationKind.Error => ErrorColor,
-                NotificationKind.Warn => WarnColor,
                 NotificationKind.Quest => QuestColor,
+                NotificationKind.Photon => PhotonColor,
+                NotificationKind.Room => RoomColor,
                 _ => _messageColor,
             };
 
