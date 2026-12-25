@@ -1,3 +1,4 @@
+using GorillaNetworking;
 using PlayFab;
 using PlayFab.ClientModels;
 using SpUtilities.Behaviours;
@@ -30,6 +31,7 @@ namespace SpUtilities.Pages
         private bool _dirty = true;
         private float _refreshTimer;
         private int _page;
+        private int _cursor;
 
         public void Initialize(GameObject uiObject, ExpandController expand)
         {
@@ -88,21 +90,43 @@ namespace SpUtilities.Pages
 
         public void Move(int delta)
         {
-            int pageCount = PageCount();
-            if (pageCount <= 1) return;
+            int count = _friends.Count;
+            if (count == 0) return;
 
-            _page = ((_page + delta) % pageCount + pageCount) % pageCount;
+            _cursor = ((_cursor + delta) % count + count) % count;
             Refresh();
         }
 
-        public void Activate() { }
+        public void Activate()
+        {
+            int count = _friends.Count;
+            if (count == 0) return;
+
+            if (_cursor >= count) _cursor = 0;
+
+            FriendBackendController.FriendPresence presence = _friends[_cursor].Presence;
+            string roomId = presence?.RoomId;
+            if (string.IsNullOrEmpty(roomId)) return;
+            if (NetworkSystem.Instance != null && roomId == NetworkSystem.Instance.RoomName) return;
+
+            if (GorillaComputer.instance != null)
+                GorillaComputer.instance.roomToJoin = roomId;
+
+            PhotonNetworkController.Instance?.AttemptToJoinSpecificRoom(
+                roomId,
+                presence.IsPublic.GetValueOrDefault(false)
+                    ? JoinType.FriendStationPublic
+                    : JoinType.FriendStationPrivate);
+        }
 
         private void Refresh()
         {
             _friends.Sort(CompareFriends);
+            if (_friends.Count == 0) _cursor = 0;
+            else _cursor = Mathf.Clamp(_cursor, 0, _friends.Count - 1);
 
+            _page = _cursor / RowsPerPage;
             int pageCount = PageCount();
-            _page = Mathf.Clamp(_page, 0, pageCount - 1);
             _chrome.SetDescription(Describe(pageCount));
 
             int start = _page * RowsPerPage;
@@ -111,12 +135,13 @@ namespace SpUtilities.Pages
 
             for (int i = 0; i < count; i++)
             {
-                FriendBackendController.Friend friend = _friends[start + i];
+                int index = start + i;
+                FriendBackendController.Friend friend = _friends[index];
                 Transform row = _rows[i].transform;
                 string roomId = friend.Presence.RoomId;
                 bool online = !string.IsNullOrEmpty(roomId);
 
-                SetText(row, "Name", FriendName(friend));
+                SetText(row, "Name", (index == _cursor ? "> " : "  ") + FriendName(friend));
                 SetText(row, "Status", online
                     ? $"Status: <color=green>Online</color> | Room: \"{roomId}\""
                     : "Status: <color=red>Offline</color>");
