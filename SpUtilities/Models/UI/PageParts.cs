@@ -16,20 +16,35 @@ namespace SpUtilities.Models.UI
         public const string ToggleName = "Toggle";
 
         public static Transform FindGrid(Transform pageRoot) =>
-            NameUtils.FindChildRecursive(pageRoot, GridName);
+            FindDirect(pageRoot, GridName) ?? NameUtils.FindChildRecursive(pageRoot, GridName);
 
         public static Text FindHeader(Transform pageRoot) =>
-            NameUtils.FindChildRecursive(pageRoot, HeaderName)?.GetComponentInChildren<Text>(true);
+            (FindDirect(pageRoot, HeaderName) ?? NameUtils.FindChildRecursive(pageRoot, HeaderName))?.GetComponentInChildren<Text>(true);
 
         public static Text FindDescription(Transform pageRoot) =>
-            NameUtils.FindChildRecursive(pageRoot, DescriptionName)?.GetComponentInChildren<Text>(true);
+            (FindDirect(pageRoot, DescriptionName) ?? NameUtils.FindChildRecursive(pageRoot, DescriptionName))?.GetComponentInChildren<Text>(true);
 
         public static GameObject FindTemplate(Transform pageRoot)
         {
             Transform grid = FindGrid(pageRoot);
-            Transform template = grid != null ? NameUtils.FindChildRecursive(grid, RowTemplateName) : null;
+            Transform template = grid != null
+                ? FindDirect(grid, RowTemplateName) ?? NameUtils.FindChildRecursive(grid, RowTemplateName)
+                : null;
             template ??= NameUtils.FindChildRecursive(pageRoot, RowTemplateName);
             return template != null ? template.gameObject : null;
+        }
+
+        private static Transform FindDirect(Transform parent, string name)
+        {
+            if (parent == null) return null;
+
+            for (int i = 0; i < parent.childCount; i++)
+            {
+                Transform child = parent.GetChild(i);
+                if (NameUtils.NamesEqual(child.name, name)) return child;
+            }
+
+            return null;
         }
     }
 }

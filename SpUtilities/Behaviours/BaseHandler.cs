@@ -1,3 +1,4 @@
+using Photon.Pun;
 using SpUtilities.Models;
 using SpUtilities.Models.UI;
 using SpUtilities.Pages;
@@ -13,8 +14,8 @@ namespace SpUtilities.Behaviours
         private static readonly List<PageEntry> PageList =
         [
             new PageEntry("Main", "Main", "Created by Spanky (0m3rta_.)", typeof(MainPage)),
-            new PageEntry("PageTemp", "Scoreboard", "Players in this room.", typeof(Scoreboard)),
-            new PageEntry("Media", "Media", "Controls the system media player: now playing, timeline and transport.", typeof(MediaPage), "PageTemp"),
+            new PageEntry("Scoreboard", "Scoreboard", "Players in this room.", typeof(Scoreboard)),
+            new PageEntry("Media", "Media", "Controls the system media player: now playing, timeline and transport.", typeof(MediaPage), "Scoreboard"),
             new PageEntry("Friends", "Friends", "Your Gorilla Tag friends.", typeof(FriendsPage)),
         ];
 
@@ -25,10 +26,15 @@ namespace SpUtilities.Behaviours
         private readonly PressDetector _moveUp = new();
         private readonly PressDetector _select = new();
         private readonly PressDetector _cyclePage = new();
+        private readonly PressDetector _roomInfo = new();
 
         private ExpandController _expand;
+        private Transform _overlayRoot;
+        private RoomInfo _overlayPage;
         private int _current;
+        private int _scoreboardIndex = -1;
         private bool _frozen;
+        private bool _overlayShown;
 
         public int CurrentPage => _current;
         public int PageCount => _roots.Count;
@@ -48,8 +54,20 @@ namespace SpUtilities.Behaviours
             for (int i = 0; i < PageList.Count; i++)
                 RegisterPage(uiObject, canvas, PageList[i]);
 
+            RegisterOverlay(uiObject, canvas);
             HideStrayRoots(canvas);
             SetPage(0);
+        }
+
+        private void RegisterOverlay(GameObject uiObject, Transform canvas)
+        {
+            Transform root = NameUtils.FindChildRecursive(canvas, "RoomInfo");
+            if (root == null || _roots.Contains(root)) return;
+
+            _overlayRoot = root;
+            _overlayPage = root.GetComponent<RoomInfo>() ?? root.gameObject.AddComponent<RoomInfo>();
+            _overlayPage.Initialize(uiObject, _expand);
+            root.gameObject.SetActive(false);
         }
 
         public T FindPage<T>() where T : Component
@@ -71,17 +89,26 @@ namespace SpUtilities.Behaviours
             int count = _roots.Count;
             if (count == 0) return;
 
+            _overlayShown = false;
             _current = ((index % count) + count) % count;
             ApplyActiveStates();
         }
 
         private void ApplyActiveStates()
         {
+            bool showOverlay = _overlayShown && _current == _scoreboardIndex && PhotonNetwork.InRoom;
+
             for (int i = 0; i < _roots.Count; i++)
             {
                 if (_roots[i] != null)
-                    _roots[i].gameObject.SetActive(!_frozen && i == _current);
+                {
+                    bool active = !_frozen && i == _current && !(showOverlay && i == _scoreboardIndex);
+                    _roots[i].gameObject.SetActive(active);
+                }
             }
+
+            if (_overlayRoot != null)
+                _overlayRoot.gameObject.SetActive(!_frozen && showOverlay);
         }
 
         private void CycleNext()
@@ -105,7 +132,24 @@ namespace SpUtilities.Behaviours
                 _moveUp.Release();
                 _select.Release();
                 _cyclePage.Release();
+                _roomInfo.Release();
                 return;
+            }
+
+            bool infoKey = ControllerInput.SecondaryHeld(XRNode.LeftHand) || DesktopKeys.Pressed(KeyCode.R);
+            if (_roomInfo.Pressed(infoKey) && _current == _scoreboardIndex && _overlayRoot != null)
+            {
+                if (_overlayShown || PhotonNetwork.InRoom)
+                {
+                    _overlayShown = !_overlayShown;
+                    ApplyActiveStates();
+                }
+            }
+
+            if (_overlayShown && !PhotonNetwork.InRoom)
+            {
+                _overlayShown = false;
+                ApplyActiveStates();
             }
 
             if (_cyclePage.Pressed(ControllerInput.TriggerHeld(XRNode.LeftHand)))
@@ -132,6 +176,8 @@ namespace SpUtilities.Behaviours
             if (_roots.Contains(root)) return;
 
             _roots.Add(root);
+
+            if (entry.Type == typeof(Scoreboard)) _scoreboardIndex = _roots.Count - 1;
 
             Component page = root.GetComponent(entry.Type) ?? root.gameObject.AddComponent(entry.Type);
             if (page is IUIPage uiPage)

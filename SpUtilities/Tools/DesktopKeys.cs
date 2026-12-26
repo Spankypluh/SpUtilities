@@ -81,6 +81,8 @@ namespace SpUtilities.Tools
                     return 0x20;
                 case KeyCode.U:
                     return 0x55;
+                case KeyCode.R:
+                    return 0x52;
                 case KeyCode.F:
                     return 0x46;
                 case KeyCode.G:
