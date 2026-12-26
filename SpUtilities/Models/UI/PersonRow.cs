@@ -7,15 +7,21 @@ namespace SpUtilities.Models.UI
 {
     internal sealed class PersonRow
     {
+        private const float ArrowGap = 8f;
+        private const string ArrowGlyph = ">";
+
         private readonly GameObject _view;
         private readonly Text _text;
         private readonly Image _swatch;
+        private readonly Image _icon;
 
         private string _label;
         private Color _swatchColor;
         private bool _swatchVisible;
         private bool _textVisible = true;
         private bool _visible = true;
+        private Symbols _iconSymbol = Symbols.None;
+        private Text _arrow;
         private readonly Material _defaultMaterial;
         private Material _swatchMaterial;
 
@@ -27,6 +33,8 @@ namespace SpUtilities.Models.UI
             _text = NameUtils.FindChildRecursive(root, textName ?? PageParts.TextName)
                 ?.GetComponentInChildren<Text>(true);
             _swatch = NameUtils.FindChildRecursive(root, PageParts.SwatchName)?.GetComponent<Image>();
+            _icon = NameUtils.FindChildRecursive(root, PageParts.IconName)?.GetComponent<Image>();
+            if (_icon != null) _icon.enabled = false;
 
             if (_swatch != null) _defaultMaterial = _swatch.material;
             if (_text != null) _textVisible = _text.gameObject.activeSelf;
@@ -69,6 +77,79 @@ namespace SpUtilities.Models.UI
             _swatch.enabled = visible;
 
             if (active != visible) _swatch.gameObject.SetActive(visible);
+        }
+
+        public void SetIcon(Symbols symbol)
+        {
+            if (_icon == null || _iconSymbol == symbol) return;
+
+            _iconSymbol = symbol;
+            if (symbol == Symbols.None)
+            {
+                _icon.enabled = false;
+                return;
+            }
+
+            SpriteIcons.Apply(_icon, symbol);
+        }
+
+        public void SetArrow(bool show, Color color)
+        {
+            if (show && _arrow == null) CreateArrow();
+            if (_arrow == null) return;
+
+            if (show)
+            {
+                PositionArrow();
+                _arrow.color = color;
+            }
+
+            if (_arrow.gameObject.activeSelf != show)
+                _arrow.gameObject.SetActive(show);
+        }
+
+        private void CreateArrow()
+        {
+            if (_swatch == null || _text == null) return;
+
+            GameObject holder = new GameObject("Arrow", typeof(RectTransform));
+            holder.transform.SetParent(_view.transform, false);
+
+            _arrow = holder.AddComponent<Text>();
+            _arrow.font = _text.font;
+            _arrow.fontSize = _text.fontSize;
+            _arrow.fontStyle = _text.fontStyle;
+            _arrow.alignByGeometry = _text.alignByGeometry;
+            _arrow.alignment = TextAnchor.MiddleCenter;
+            _arrow.horizontalOverflow = HorizontalWrapMode.Overflow;
+            _arrow.verticalOverflow = VerticalWrapMode.Overflow;
+            _arrow.raycastTarget = false;
+            _arrow.text = ArrowGlyph;
+            _arrow.color = Color.white;
+
+            RectTransform rect = _arrow.rectTransform;
+            rect.sizeDelta = new Vector2(16f, 100f);
+            rect.localScale = _text.transform.localScale;
+
+            holder.SetActive(false);
+        }
+
+        private void PositionArrow()
+        {
+            RectTransform swatch = _swatch.rectTransform;
+            RectTransform arrow = _arrow.rectTransform;
+
+            arrow.anchorMin = swatch.anchorMin;
+            arrow.anchorMax = swatch.anchorMax;
+            arrow.pivot = swatch.pivot;
+            arrow.localRotation = swatch.localRotation;
+
+            float swatchHalf = swatch.sizeDelta.x * Mathf.Abs(swatch.localScale.x) * 0.5f;
+            float arrowHalf = arrow.sizeDelta.x * Mathf.Abs(arrow.localScale.x) * 0.5f;
+
+            Vector2 pos = swatch.anchoredPosition;
+            pos.x -= swatchHalf + ArrowGap + arrowHalf;
+            arrow.anchoredPosition = pos;
         }
 
         public void SetActive(bool active)

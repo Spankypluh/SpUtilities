@@ -9,6 +9,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace SpUtilities.Pages
 {
@@ -16,7 +17,11 @@ namespace SpUtilities.Pages
     {
         private const int PlayersPerPage = 10;
         private const float RefreshInterval = 1f;
+        private const float IconInterval = 0.25f;
         private const string InvalidTag = " <color=#FF4040>Invalid Cosmetic</color>";
+
+        private static readonly Color ArrowIdle = new Color(0.92f, 0.92f, 0.92f, 1f);
+        private static readonly Color ArrowMuted = new Color(0.9f, 0.25f, 0.25f, 1f);
 
         private readonly Dictionary<int, Color> _playerColors = [];
         private readonly PageBuilder _builder = PageBuilder.Create();
@@ -24,10 +29,13 @@ namespace SpUtilities.Pages
         private ExpandController _expand;
         private PageView _view;
         private PageChrome _chrome;
+        private Text _pageNumber;
         private bool _ready;
         private bool _dirty = true;
         private float _refreshTimer;
+        private float _iconTimer;
         private int _page;
+        private int _arrowRow;
 
         public void Initialize(GameObject uiObject, ExpandController expand)
         {
@@ -36,11 +44,18 @@ namespace SpUtilities.Pages
             _chrome = new PageChrome(transform);
 
             _ready = _view.IsReady;
+            _pageNumber = PageParts.FindPageNumber(transform);
+            if (_pageNumber != null)
+                _pageNumber.gameObject.SetActive(false);
+
             if (!_ready)
             {
                 Logging.Warning($"'{name}' page has no Grid or Line template");
                 return;
             }
+
+            if (_pageNumber == null)
+                Logging.Warning("'Scoreboard' page has no PageNumber text");
 
             PhotonNetwork.AddCallbackTarget(this);
         }
@@ -60,6 +75,15 @@ namespace SpUtilities.Pages
             }
 
             _refreshTimer += Time.deltaTime;
+            _iconTimer += Time.deltaTime;
+
+            if (_iconTimer >= IconInterval)
+            {
+                _iconTimer = 0f;
+                _view.RefreshIcons();
+                ShowArrow();
+            }
+
             if (!_dirty && _refreshTimer < RefreshInterval) return;
 
             _refreshTimer = 0f;
@@ -67,16 +91,40 @@ namespace SpUtilities.Pages
             Refresh();
         }
 
-        public void Move(int delta)
-        {
-            int pageCount = PageCount();
-            if (pageCount <= 1) return;
+        public void Move(int delta) => StepArrow(delta);
 
-            _page = ((_page + delta) % pageCount + pageCount) % pageCount;
+        public void Activate() => MuteControl.Toggle(ArrowPlayer());
+
+        private void StepArrow(int delta)
+        {
+            int total = CurrentPlayers().Length;
+            if (total == 0) return;
+
+            int index = _page * PlayersPerPage + _arrowRow + delta;
+            index = ((index % total) + total) % total;
+
+            _page = index / PlayersPerPage;
+            _arrowRow = index % PlayersPerPage;
             Refresh();
         }
 
-        public void Activate() { }
+        private void ShowArrow()
+        {
+            int count = _view.LineCount;
+            if (count == 0) return;
+
+            _arrowRow = Mathf.Clamp(_arrowRow, 0, count - 1);
+            bool muted = MuteControl.IsMuted(ArrowPlayer());
+            _view.ShowArrow(_arrowRow, muted ? ArrowMuted : ArrowIdle);
+        }
+
+        private Player ArrowPlayer()
+        {
+            Player[] players = CurrentPlayers();
+            int index = _page * PlayersPerPage + _arrowRow;
+
+            return index >= 0 && index < players.Length ? players[index] : null;
+        }
 
         private void Refresh()
         {
@@ -85,6 +133,7 @@ namespace SpUtilities.Pages
             _page = Mathf.Clamp(_page, 0, pageCount - 1);
 
             _chrome.SetDescription(Describe(pageCount));
+            UpdatePageNumber(pageCount);
             RigLocator.CollectPlayerColors(_playerColors);
 
             _builder.Clear();
@@ -102,10 +151,13 @@ namespace SpUtilities.Pages
                 _builder.AddSwatchLine(
                     () => label,
                     () => hasSwatch ? swatch : null,
-                    () => material);
+                    () => material,
+                    () => VoiceState.For(player));
             }
 
             _view.SetLines(_builder.Lines);
+
+            ShowArrow();
         }
 
         private static Player[] CurrentPlayers() =>
@@ -115,6 +167,21 @@ namespace SpUtilities.Pages
 
         private static int PageCount(int playerCount) =>
             Mathf.Max(1, Mathf.CeilToInt(playerCount / (float)PlayersPerPage));
+
+        private void UpdatePageNumber(int pageCount)
+        {
+            if (_pageNumber == null) return;
+
+            bool multi = pageCount > 1;
+            if (_pageNumber.gameObject.activeSelf != multi)
+                _pageNumber.gameObject.SetActive(multi);
+
+            if (!multi) return;
+
+            string value = $"{_page + 1}/{pageCount}";
+            if (!string.Equals(_pageNumber.text, value, StringComparison.Ordinal))
+                _pageNumber.text = value;
+        }
 
         private string Describe(int pageCount)
         {
@@ -174,6 +241,7 @@ namespace SpUtilities.Pages
         public void OnLeftRoom()
         {
             _page = 0;
+            _arrowRow = 0;
             _dirty = true;
         }
     }

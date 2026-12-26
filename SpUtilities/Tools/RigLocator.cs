@@ -39,6 +39,20 @@ namespace SpUtilities.Tools
             return null;
         }
 
+        public static RigContainer FindContainer(Player player)
+        {
+            if (player == null) return null;
+
+            foreach (RigContainer container in ActiveContainers())
+            {
+                if (container == null || container.Creator == null) continue;
+                if (container.Creator.ActorNumber == player.ActorNumber)
+                    return container;
+            }
+
+            return null;
+        }
+
         public static void CollectPlayerColors(IDictionary<int, Color> into)
         {
             into.Clear();

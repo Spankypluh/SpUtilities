@@ -42,18 +42,23 @@ namespace SpUtilities.Models.UI
             return AddLine(() => label, null, onPress);
         }
 
-        public PageBuilder AddSwatchLine(Func<string> label, Func<Color?> swatch, Func<Material> material = null) =>
-            AddLine(label, null, null, swatch, material);
+        public PageBuilder AddSwatchLine(
+            Func<string> label,
+            Func<Color?> swatch,
+            Func<Material> material = null,
+            Func<Symbols> icon = null) =>
+            AddLine(label, null, null, swatch, material, icon);
 
         public PageBuilder AddLine(
             Func<string> label,
             Func<string> value = null,
             Action onPress = null,
             Func<Color?> swatch = null,
-            Func<Material> swatchMaterial = null)
+            Func<Material> swatchMaterial = null,
+            Func<Symbols> icon = null)
         {
             if (label != null)
-                _lines.Add(new PageLine(label, value, swatch, onPress, swatchMaterial));
+                _lines.Add(new PageLine(label, value, swatch, onPress, swatchMaterial, icon));
 
             return this;
         }

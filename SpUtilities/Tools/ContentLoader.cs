@@ -14,6 +14,7 @@ namespace SpUtilities.Tools
         private static AssetBundle _bundle;
         private static Stream _bundleStream;
         private static bool _loadAttempted;
+        private static Sprite[] _allSprites;
 
         public static T LoadContent<T>(string contentName) where T : UnityEngine.Object
         {
@@ -34,6 +35,49 @@ namespace SpUtilities.Tools
             Cache[contentName] = asset;
             return asset;
         }
+
+        public static Sprite FindSprite(string name)
+        {
+            if (string.IsNullOrWhiteSpace(name)) return null;
+
+            if (Cache.TryGetValue(name, out UnityEngine.Object cached) && cached is Sprite cachedSprite)
+                return cachedSprite;
+
+            EnsureAllSprites();
+
+            for (int i = 0; i < _allSprites.Length; i++)
+            {
+                Sprite candidate = _allSprites[i];
+                if (candidate == null || !NamesMatch(candidate.name, name)) continue;
+
+                Cache[name] = candidate;
+                return candidate;
+            }
+
+            return null;
+        }
+
+        private static void EnsureAllSprites()
+        {
+            if (_allSprites != null) return;
+
+            if (!EnsureBundle())
+            {
+                _allSprites = Array.Empty<Sprite>();
+                return;
+            }
+
+            _allSprites = _bundle.LoadAllAssets<Sprite>();
+        }
+
+        private static bool NamesMatch(string assetName, string requested)
+        {
+            if (string.Equals(assetName, requested, StringComparison.OrdinalIgnoreCase)) return true;
+            return string.Equals(Normalize(assetName), Normalize(requested), StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static string Normalize(string value) =>
+            value.Replace(" ", string.Empty).Replace("_", string.Empty).Replace("-", string.Empty);
 
         private static bool EnsureBundle()
         {

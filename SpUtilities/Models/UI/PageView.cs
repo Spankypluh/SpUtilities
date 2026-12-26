@@ -39,6 +39,24 @@ namespace SpUtilities.Models.UI
 
         public bool IsReady => _ready;
 
+        public int LineCount => _lines.Count;
+
+        public void ShowArrow(int index, Color color)
+        {
+            if (!_ready) return;
+
+            for (int i = 0; i < _rows.Count; i++)
+                _rows[i].SetArrow(i == index, i == index ? color : Color.white);
+        }
+
+        public void HideArrow()
+        {
+            if (!_ready) return;
+
+            for (int i = 0; i < _rows.Count; i++)
+                _rows[i].SetArrow(false, Color.white);
+        }
+
         public void SetLines(IReadOnlyList<PageLine> lines, bool keepCursor = false)
         {
             int previous = _cursor;
@@ -73,11 +91,21 @@ namespace SpUtilities.Models.UI
                 row.SetText(text);
                 row.SetTextVisible(text.Length > 0);
                 row.SetSwatch(color, showSwatch, material);
+                row.SetIcon(line.Icon?.Invoke() ?? Symbols.None);
                 row.SetActive(true);
             }
 
             for (int i = _lines.Count; i < _rows.Count; i++)
                 _rows[i].SetActive(false);
+        }
+
+        public void RefreshIcons()
+        {
+            if (!_ready) return;
+
+            int count = Math.Min(_lines.Count, _rows.Count);
+            for (int i = 0; i < count; i++)
+                _rows[i].SetIcon(_lines[i].Icon?.Invoke() ?? Symbols.None);
         }
 
         public void MoveCursor(int delta)

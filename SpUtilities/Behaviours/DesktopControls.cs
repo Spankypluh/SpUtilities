@@ -52,11 +52,11 @@ namespace SpUtilities.Behaviours
                     return;
                 }
 
-                if (up) CyclePage(-1);
-                if (down) CyclePage(1);
+                if (up) DesktopInput.PulseGrip(XRNode.LeftHand);
+                if (down) DesktopInput.PulseGrip(XRNode.RightHand);
 
-                if (left) DesktopInput.PulseGrip(XRNode.LeftHand);
-                if (right) DesktopInput.PulseGrip(XRNode.RightHand);
+                if (left) CyclePage(-1);
+                if (right) CyclePage(1);
 
                 if (select) DesktopInput.PulseTrigger(XRNode.RightHand);
             }

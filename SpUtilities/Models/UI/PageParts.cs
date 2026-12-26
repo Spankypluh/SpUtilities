@@ -9,9 +9,11 @@ namespace SpUtilities.Models.UI
         public const string GridName = "Grid";
         public const string HeaderName = "Header";
         public const string DescriptionName = "Description";
+        public const string PageNumberName = "PageNumber";
         public const string RowTemplateName = "Line";
         public const string TextName = "text";
         public const string SwatchName = "Swatch";
+        public const string IconName = "Speaker";
         public const string ModNameName = "ModName";
         public const string ToggleName = "Toggle";
 
@@ -23,6 +25,9 @@ namespace SpUtilities.Models.UI
 
         public static Text FindDescription(Transform pageRoot) =>
             (FindDirect(pageRoot, DescriptionName) ?? NameUtils.FindChildRecursive(pageRoot, DescriptionName))?.GetComponentInChildren<Text>(true);
+
+        public static Text FindPageNumber(Transform pageRoot) =>
+            (FindDirect(pageRoot, PageNumberName) ?? NameUtils.FindChildRecursive(pageRoot, PageNumberName))?.GetComponentInChildren<Text>(true);
 
         public static GameObject FindTemplate(Transform pageRoot)
         {

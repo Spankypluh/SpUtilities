@@ -1,5 +1,6 @@
 using SpUtilities.Behaviours;
 using SpUtilities.Models;
+using SpUtilities.Models.UI;
 using SpUtilities.Tools;
 using System;
 using System.Collections.Generic;
@@ -35,8 +36,8 @@ namespace SpUtilities.Pages
         private Transform _timeline;
         private Transform _fill;
         private RectTransform _fillRect;
-        private Transform _playIcon;
-        private Transform _pauseIcon;
+        private Transform _playPause;
+        private Image _playPauseImage;
         private Transform _albumCover;
         private RawImage _coverRaw;
         private Image _coverImage;
@@ -76,9 +77,8 @@ namespace SpUtilities.Pages
             _timeline = Find("Timeline");
             _fill = _timeline != null ? NameUtils.FindChildRecursive(_timeline, "Fill") : null;
 
-            Transform playPause = Find("PlayPause");
-            _playIcon = playPause != null ? NameUtils.FindChildRecursive(playPause, "Play") : null;
-            _pauseIcon = playPause != null ? NameUtils.FindChildRecursive(playPause, "Pause") : null;
+            _playPause = Find("PlayPause");
+            _playPauseImage = _playPause != null ? _playPause.GetComponent<Image>() : null;
 
             _albumCover = Find("AlbumCover");
             if (_albumCover != null)
@@ -98,7 +98,7 @@ namespace SpUtilities.Pages
             if (Mathf.Abs(_fillBaseScale.x) < 0.0001f)
                 _fillBaseScale.x = 1f;
 
-            _ready = _songName != null || _artist != null || _timeline != null || playPause != null;
+            _ready = _songName != null || _artist != null || _timeline != null || _playPause != null;
             if (!_ready)
             {
                 Logging.Warning("'Media' page is missing Song Name, Artist, Timeline, PlayPause");
@@ -275,7 +275,7 @@ namespace SpUtilities.Pages
 
         private void UpdatePlayPauseIcon(MediaBridge.Session session)
         {
-            if (_playIcon == null && _pauseIcon == null) return;
+            if (_playPauseImage == null) return;
 
             bool isPlaying;
             if (_pendingIsPlaying.HasValue && Time.unscaledTime <= _pendingPlaybackExpiry)
@@ -291,11 +291,10 @@ namespace SpUtilities.Pages
                     string.Equals(session.PlaybackStatus, "Playing", StringComparison.OrdinalIgnoreCase);
             }
 
-            if (_playIcon != null && _playIcon.gameObject.activeSelf == isPlaying)
-                _playIcon.gameObject.SetActive(!isPlaying);
+            Symbols target = isPlaying ? Symbols.Pause : Symbols.Play;
+            if (_playPauseImage.sprite == SpriteIcons.Get(target)) return;
 
-            if (_pauseIcon != null && _pauseIcon.gameObject.activeSelf != isPlaying)
-                _pauseIcon.gameObject.SetActive(isPlaying);
+            SpriteIcons.Apply(_playPauseImage, target);
         }
 
         private void Refresh(MediaBridge.Session session)
