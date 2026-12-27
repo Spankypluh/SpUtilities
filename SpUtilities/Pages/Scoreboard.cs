@@ -93,7 +93,13 @@ namespace SpUtilities.Pages
 
         public void Move(int delta) => StepArrow(delta);
 
-        public void Activate() => MuteControl.Toggle(ArrowPlayer());
+        public void Activate()
+        {
+            Player target = ArrowPlayer();
+            if (target == null || target.IsLocal) return;
+
+            MuteControl.Toggle(target);
+        }
 
         private void StepArrow(int delta)
         {
