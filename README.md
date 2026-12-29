@@ -62,6 +62,11 @@ Mods are toggled from the Main page
 - **Button Gun**<br>
   A raycast dot that can click buttons from a far
 
+  ### Friends
+
+Shows the players you have added using gorilla tags friend system
+
+
 ## Usage
 
 In VR the UI sits on your left forearm. Grip toggles mods on the Main page, the right trigger selects, the left trigger cycles pages
