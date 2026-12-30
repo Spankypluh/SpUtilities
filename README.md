@@ -35,7 +35,7 @@ The Scoreboard page lists everyone in the current room, 10 players to a page.
 The Media page controls whatever is playing on your PC (it will install a exe called SpankyVRCMedia in your gorilla tag directory)
 
 - **Now Playing**<br>
-  Will show the song title and the artist that made the song with a timeline
+  Will show the song title and the artist that made the song with a timeline and the cover art for the song if the song has one
 
 - **Transport**<br>
   Right trigger is play/pause, B skips forward, A goes back. On desktop the arrow keys and Enter do the same
@@ -44,6 +44,12 @@ The Media page controls whatever is playing on your PC (it will install a exe ca
 
 Mods are toggled from the Main page
 
+- **Leave Room**<br>
+  Leaves the current room you are in
+  
+- **No Join Triggers**<br>
+  Turns off/on your join triggers so that you want leave a room if you go to another map
+  
 - **Fly**<br>
   You fly wherever you are looking while the B button is held down
 
@@ -71,7 +77,7 @@ Shows the players you have added using gorilla tags friend system
 
 In VR the UI sits on your left forearm. Grip toggles mods on the Main page, the right trigger selects, the left trigger cycles pages
 
-On desktop everything runs from the keyboard: To open the ui on desktop it is "U", Up/Down arrows cycles pages, Left/Right arrows moves through the mod list, Enter or Space selects, G fires the tag gun
+On desktop everything runs from the keyboard: To open the ui on desktop it is "U", Left/Right arrow move the cycles the pages, Up/Down goes up and down and cycles the mod list in th main screen, Enter selects stuff
 
 ## Dependencies
 
