@@ -70,7 +70,14 @@ Mods are toggled from the Main page
 
   ### Friends
 
-Shows the players you have added using gorilla tags friend system
+- Shows the players you have added using gorilla tags friend system
+- when you are on a friend and there are in a room if you click your right trigger it will join there room that they are in
+
+  ### Notifications
+
+  
+When getting a notification your controller will vibrate and make a noise 
+when you open the ui it will show you the notification either a Quest, photon related, MotherShip related Eg. (Room is full)
 
 
 ## Usage
