@@ -205,7 +205,7 @@ namespace SpUtilities.Behaviours.Networking
             return targets.ToArray();
         }
 
-        private static bool IsPeer(Player player)
+        public static bool IsPeer(Player player)
         {
             if (player == null || player.CustomProperties == null) return false;
             if (!player.CustomProperties.TryGetValue(PropertyKey, out object value)) return false;

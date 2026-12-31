@@ -42,7 +42,8 @@ namespace SpUtilities.Tools
             new BadgeDefinition("LBAGS.", "Illustrator",   new Color(0.65f, 0.5f, 1f)),
             new BadgeDefinition("LBADE.", "FP",             new Color(1f, 0.9f, 0.1f)),
             new BadgeDefinition("LBANI.", "AAC",           new Color(0.6f, 0.2f, 1f)),
-            new BadgeDefinition("LBAAD.", "Admin Badge",   new Color(0.75f, 0.75f, 0.75f)),
+            new BadgeDefinition("LBARJ.", "Community Ribbon",          new Color(0.6f, 0.2f, 1f)),
+			new BadgeDefinition("LBAAD.", "Admin Badge",   new Color(0.75f, 0.75f, 0.75f)),
         };
 
         private static FieldInfo _ownedCosmeticsField;

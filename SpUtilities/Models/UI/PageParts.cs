@@ -13,7 +13,9 @@ namespace SpUtilities.Models.UI
         public const string RowTemplateName = "Line";
         public const string TextName = "text";
         public const string SwatchName = "Swatch";
-        public const string IconName = "Speaker";
+        public const string SpeakerName = "Speaker";
+        public const string IconName = "Icon";
+        public const string UnderTextName = "UnderText";
         public const string ModNameName = "ModName";
         public const string ToggleName = "Toggle";
 

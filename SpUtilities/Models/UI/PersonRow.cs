@@ -12,15 +12,19 @@ namespace SpUtilities.Models.UI
 
         private readonly GameObject _view;
         private readonly Text _text;
+        private readonly Text _underText;
         private readonly Image _swatch;
         private readonly Image _icon;
+        private readonly Image _uiIcon;
 
         private string _label;
+        private string _underLabel;
         private Color _swatchColor;
         private bool _swatchVisible;
         private bool _textVisible = true;
         private bool _visible = true;
         private Symbols _iconSymbol = Symbols.None;
+        private Symbols _uiIconSymbol = Symbols.None;
         private Text _arrow;
         private readonly Material _defaultMaterial;
         private Material _swatchMaterial;
@@ -32,13 +36,19 @@ namespace SpUtilities.Models.UI
 
             _text = NameUtils.FindChildRecursive(root, textName ?? PageParts.TextName)
                 ?.GetComponentInChildren<Text>(true);
+            _underText = NameUtils.FindChildRecursive(root, PageParts.UnderTextName)
+                ?.GetComponentInChildren<Text>(true);
             _swatch = NameUtils.FindChildRecursive(root, PageParts.SwatchName)?.GetComponent<Image>();
-            _icon = NameUtils.FindChildRecursive(root, PageParts.IconName)?.GetComponent<Image>();
+            _icon = NameUtils.FindChildRecursive(root, PageParts.SpeakerName)?.GetComponent<Image>();
+            _uiIcon = NameUtils.FindChildRecursive(root, PageParts.IconName)?.GetComponent<Image>();
             if (_icon != null) _icon.enabled = false;
+            if (_uiIcon != null) _uiIcon.enabled = false;
 
             if (_swatch != null) _defaultMaterial = _swatch.material;
             if (_text != null) _textVisible = _text.gameObject.activeSelf;
             if (_swatch != null) _swatchVisible = _swatch.gameObject.activeSelf;
+
+            SetUnderText(string.Empty);
         }
 
         public void SetText(string text)
@@ -91,6 +101,36 @@ namespace SpUtilities.Models.UI
             }
 
             SpriteIcons.Apply(_icon, symbol);
+        }
+
+        public void SetUiIcon(Symbols symbol)
+        {
+            if (_uiIcon == null || _uiIconSymbol == symbol) return;
+
+            _uiIconSymbol = symbol;
+            if (symbol == Symbols.None)
+            {
+                _uiIcon.enabled = false;
+                return;
+            }
+
+            SpriteIcons.Apply(_uiIcon, symbol);
+        }
+
+        public void SetUnderText(string text)
+        {
+            if (_underText == null) return;
+
+            string value = text ?? string.Empty;
+            if (!string.Equals(_underLabel, value, StringComparison.Ordinal))
+            {
+                _underLabel = value;
+                _underText.text = value;
+            }
+
+            bool visible = value.Length > 0;
+            if (_underText.gameObject.activeSelf != visible)
+                _underText.gameObject.SetActive(visible);
         }
 
         public void SetArrow(bool show, Color color)

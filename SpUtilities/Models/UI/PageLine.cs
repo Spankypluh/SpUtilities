@@ -10,6 +10,8 @@ namespace SpUtilities.Models.UI
         public Func<Color?> Swatch { get; }
         public Func<Material> SwatchMaterial { get; }
         public Func<Symbols> Icon { get; }
+        public Func<Symbols> UiIcon { get; }
+        public Func<string> UnderText { get; }
         public Action OnPress { get; }
 
         public bool Selectable => OnPress != null;
@@ -20,7 +22,9 @@ namespace SpUtilities.Models.UI
             Func<Color?> swatch,
             Action onPress,
             Func<Material> swatchMaterial = null,
-            Func<Symbols> icon = null)
+            Func<Symbols> icon = null,
+            Func<Symbols> uiIcon = null,
+            Func<string> underText = null)
         {
             Label = label;
             Value = value;
@@ -28,6 +32,8 @@ namespace SpUtilities.Models.UI
             OnPress = onPress;
             SwatchMaterial = swatchMaterial;
             Icon = icon;
+            UiIcon = uiIcon;
+            UnderText = underText;
         }
     }
 }

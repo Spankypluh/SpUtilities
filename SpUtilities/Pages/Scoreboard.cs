@@ -18,7 +18,7 @@ namespace SpUtilities.Pages
         private const int PlayersPerPage = 10;
         private const float RefreshInterval = 1f;
         private const float IconInterval = 0.25f;
-        private const string InvalidTag = " <color=#FF4040>Invalid Cosmetic</color>";
+        private const string InvalidTag = "<color=#FF4040>Invalid Cosmetic</color>";
 
         private static readonly Color ArrowIdle = new Color(0.92f, 0.92f, 0.92f, 1f);
         private static readonly Color ArrowMuted = new Color(0.9f, 0.25f, 0.25f, 1f);
@@ -151,14 +151,16 @@ namespace SpUtilities.Pages
                 if (index >= players.Length) break;
 
                 Player player = players[index];
-                string label = BuildLabel(player);
+                string label = DisplayName.For(player);
                 bool hasSwatch = TrySwatch(player, out Color? swatch, out Material material);
 
                 _builder.AddSwatchLine(
                     () => label,
                     () => hasSwatch ? swatch : null,
                     () => material,
-                    () => VoiceState.For(player));
+                    () => VoiceState.For(player),
+                    () => UiPresence.IconFor(player),
+                    () => BuildUnderText(player));
             }
 
             _view.SetLines(_builder.Lines);
@@ -209,29 +211,26 @@ namespace SpUtilities.Pages
             return true;
         }
 
-        private static string BuildLabel(Player player)
+        private static string BuildUnderText(Player player)
         {
-            string displayName = DisplayName.For(player);
-            bool invalid = ModConfig.ShowInvalidFlag && CosmeticUtility.IsInvalidForPlayer(player);
+            StringBuilder text = new StringBuilder();
 
-            if (!ModConfig.ShowBadgeTags)
-                return invalid ? displayName + InvalidTag : displayName;
+            if (ModConfig.ShowInvalidFlag && CosmeticUtility.IsInvalidForPlayer(player))
+                text.Append(InvalidTag);
 
-            List<CosmeticUtility.CosmeticInfo> badges = CosmeticUtility.GetBadgesForPlayer(player);
-            if (badges.Count == 0)
-                return invalid ? displayName + InvalidTag : displayName;
-
-            StringBuilder label = new StringBuilder();
-            label.Append("<color=white>").Append(displayName).Append("</color>");
-            if (invalid) label.Append(InvalidTag);
-
-            foreach (CosmeticUtility.CosmeticInfo badge in badges)
+            if (ModConfig.ShowBadgeTags)
             {
-                string hex = ColorUtility.ToHtmlStringRGBA(badge.Color);
-                label.Append(" <color=#").Append(hex).Append(">\"").Append(badge.Tag).Append("\"</color>");
+                List<CosmeticUtility.CosmeticInfo> badges = CosmeticUtility.GetBadgesForPlayer(player);
+                foreach (CosmeticUtility.CosmeticInfo badge in badges)
+                {
+                    if (text.Length > 0) text.Append(' ');
+
+                    string hex = ColorUtility.ToHtmlStringRGBA(badge.Color);
+                    text.Append("<color=#").Append(hex).Append('>').Append(badge.Tag).Append("</color>");
+                }
             }
 
-            return label.ToString();
+            return text.ToString();
         }
 
         public void OnPlayerEnteredRoom(Player newPlayer) => _dirty = true;

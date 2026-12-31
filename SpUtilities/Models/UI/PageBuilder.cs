@@ -46,8 +46,10 @@ namespace SpUtilities.Models.UI
             Func<string> label,
             Func<Color?> swatch,
             Func<Material> material = null,
-            Func<Symbols> icon = null) =>
-            AddLine(label, null, null, swatch, material, icon);
+            Func<Symbols> icon = null,
+            Func<Symbols> uiIcon = null,
+            Func<string> underText = null) =>
+            AddLine(label, null, null, swatch, material, icon, uiIcon, underText);
 
         public PageBuilder AddLine(
             Func<string> label,
@@ -55,10 +57,12 @@ namespace SpUtilities.Models.UI
             Action onPress = null,
             Func<Color?> swatch = null,
             Func<Material> swatchMaterial = null,
-            Func<Symbols> icon = null)
+            Func<Symbols> icon = null,
+            Func<Symbols> uiIcon = null,
+            Func<string> underText = null)
         {
             if (label != null)
-                _lines.Add(new PageLine(label, value, swatch, onPress, swatchMaterial, icon));
+                _lines.Add(new PageLine(label, value, swatch, onPress, swatchMaterial, icon, uiIcon, underText));
 
             return this;
         }

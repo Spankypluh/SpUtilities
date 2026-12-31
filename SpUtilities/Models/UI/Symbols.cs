@@ -10,7 +10,7 @@ namespace SpUtilities.Models.UI
         [SpriteKey("pause")] Pause,
         [SpriteKey("play")] Play,
         [SpriteKey("next")] Next,
-     
+
         [SpriteKey("desktop")] Desktop,
         [SpriteKey("steam")] Steam,
         [SpriteKey("meta")] Meta,
@@ -19,5 +19,8 @@ namespace SpUtilities.Models.UI
         [SpriteKey("Bar3")] GoodPing,
         [SpriteKey("Bar2")] OkPing,
         [SpriteKey("Bar1")] BadPing,
+
+        [SpriteKey("SpUI")] SpUI,
+        [SpriteKey("UI")] UI,
     }
 }

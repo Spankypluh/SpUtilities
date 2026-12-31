@@ -92,6 +92,8 @@ namespace SpUtilities.Models.UI
                 row.SetTextVisible(text.Length > 0);
                 row.SetSwatch(color, showSwatch, material);
                 row.SetIcon(line.Icon?.Invoke() ?? Symbols.None);
+                row.SetUiIcon(line.UiIcon?.Invoke() ?? Symbols.None);
+                row.SetUnderText(line.UnderText?.Invoke() ?? string.Empty);
                 row.SetActive(true);
             }
 
@@ -105,7 +107,10 @@ namespace SpUtilities.Models.UI
 
             int count = Math.Min(_lines.Count, _rows.Count);
             for (int i = 0; i < count; i++)
+            {
                 _rows[i].SetIcon(_lines[i].Icon?.Invoke() ?? Symbols.None);
+                _rows[i].SetUiIcon(_lines[i].UiIcon?.Invoke() ?? Symbols.None);
+            }
         }
 
         public void MoveCursor(int delta)
